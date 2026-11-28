@@ -64,8 +64,10 @@ async function setMode(mode) {
 }
 
 // ---------- Model 2 ile doğrulama (telefon ↔ kumanda; "none" = cihaz değil) ----------
-const NEEDS_VERIFY = new Set(["phone", "remote"]);
-const VERIFY_KEYS = ["phone", "remote", "none"];
+// Model 1 COCO'da olmayan küçük cihazları (kulaklık, şarj aleti, powerbank…) en yakın sınıfa, sıklıkla
+// "kumanda", "telefon" veya "fare"ye koyar. Bu kutular Model 2'ye bu türler arasında yeniden sordurulur.
+const NEEDS_VERIFY = new Set(["phone", "remote", "mouse"]);
+const VERIFY_KEYS = ["phone", "remote", "mouse", "headphones", "charger", "powerbank", "cable", "none"];
 const VERIFY_TTL = 3000;
 function iou(a, b) {
   const x1 = Math.max(a.originX, b.originX), y1 = Math.max(a.originY, b.originY);
