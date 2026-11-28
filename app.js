@@ -29,8 +29,12 @@ const HISTORY = 15;
 // Model 1 telefonun arkasını sıkça "kumanda" sanıyor. Bu sınıflardaki kutular Model 2'ye
 // yeniden sordurulur; sonuç kutu takibiyle önbelleğe alınır.
 const NEEDS_VERIFY = new Set(["phone", "remote"]);
-const VERIFY_KEYS = ["phone", "remote"];   // yalnız bilinen karışıklık: telefon ↔ kumanda
+const VERIFY_KEYS = ["phone", "remote", "none"];   // telefon ↔ kumanda; "none" = cihaz değil
 const VERIFY_TTL = 3000;
+let clipFailed = false;   // Model 2 yüklenemezse Model 1'in kararına dönülür
+function startClip() {
+  return loadClip().catch((e) => { clipFailed = true; console.warn("CLIP yüklenemedi", e); throw e; });
+}
 function iou(a, b) {
   const x1 = Math.max(a.originX, b.originX), y1 = Math.max(a.originY, b.originY);
   const x2 = Math.min(a.originX + a.width, b.originX + b.width), y2 = Math.min(a.originY + a.height, b.originY + b.height);
@@ -38,20 +42,23 @@ function iou(a, b) {
   return inter / (a.width * a.height + b.width * b.height - inter || 1);
 }
 function findVerdict(box) {
-  const now = performance.now(), still = state.source === state.image;
   let best = null, bi = 0.35;
-  for (const v of state.verdicts) {
-    const o = iou(v.box, box);
-    if (o > bi && (still || now - v.t < VERIFY_TTL)) { best = v; bi = o; }
-  }
+  for (const v of state.verdicts) { const o = iou(v.box, box); if (o > bi) { best = v; bi = o; } }
   return best;
 }
 // Dönüş: cihaz türü, "pending" (doğrulanıyor) veya null (cihaz değil)
 function resolveType(d) {
   const coco = COCO_MAP[d.categories[0].categoryName];
-  if (!coco || !NEEDS_VERIFY.has(coco) || !clipReady()) return coco || null;
+  if (!coco || !NEEDS_VERIFY.has(coco)) return coco || null;
+  if (!clipReady()) return clipFailed ? coco : "pending";   // Model 2 hazır değilken ham karar sayılmaz
   const v = findVerdict(d.boundingBox);
-  if (v) { v.box = d.boundingBox; return v.type; }
+  if (v) {
+    // bayatken göster, arkada yenile (kesik çizgi titremesini önler)
+    v.box = d.boundingBox;
+    const stale = state.source !== state.image && performance.now() - v.t > VERIFY_TTL;
+    if (stale && !state.verifyBusy && state.source) verifyBox(state.source, d.boundingBox, coco);
+    return v.type;
+  }
   if (!state.verifyBusy && state.source) verifyBox(state.source, d.boundingBox, coco);
   return "pending";
 }
@@ -60,8 +67,9 @@ async function verifyBox(source, box, coco) {
   try {
     const r = await classifyBox(source, box, VERIFY_KEYS);
     const top = r[0];
-    const type = top.p >= 0.6 ? top.key : coco;   // emin değilse Model 1'in kararı kalır
-    state.verdicts = state.verdicts.filter((v) => performance.now() - v.t < VERIFY_TTL * 2);
+    let type = coco;                                   // emin değilse Model 1'in kararı kalır
+    if (top.p >= 0.6) type = top.key === "none" ? null : top.key;   // null = cihaz değil, sayılmaz
+    state.verdicts = state.verdicts.filter((v) => performance.now() - v.t < VERIFY_TTL * 3 && iou(v.box, box) <= 0.5);
     state.verdicts.push({ box, type, t: performance.now(), p: top.p });
     if (DEBUG) console.log("VERIFY", coco, "->", type, JSON.stringify(r.slice(0, 3)));
   } catch (e) { console.warn("doğrulama hatası", e); state.verdicts.push({ box, type: coco, t: performance.now() }); }
@@ -160,7 +168,7 @@ async function analyzePhoto(file) {
   const dets = state.detector.detect(img).detections || [];
   state.lastDetections = dets;
   try {
-    await loadClip();
+    await startClip();
     for (const d of dets) {
       const coco = COCO_MAP[d.categories[0].categoryName];
       if (NEEDS_VERIFY.has(coco)) await verifyBox(img, d.boundingBox, coco);
@@ -501,8 +509,8 @@ function toReview() {
       for (let i = 0; i < Math.min(phones.length, phoneBoxes.length); i++) {
         try {
           const c = await phoneCondition(snap, phoneBoxes[i].boundingBox);
-          if (c.cracked > 0.6) phones[i].hint = `Ekranda çatlak olabilir (${Math.round(c.cracked * 100)}%)`;
-          else if (c.intact > 0.6) phones[i].hint = `Ekran sağlam görünüyor (${Math.round(c.intact * 100)}%)`;
+          // Yalnız güçlü çatlak ipucu gösterilir; "sağlam" ipucu ekran olmayan görüntüde de çıktığı için kaldırıldı (CV §1.3).
+          if (c.cracked > 0.85) phones[i].hint = `Ekranda çatlak olabilir, kontrol et`;
           if (phones[i].hint) updateRow(phones[i], false);
         } catch (e) { console.warn(e); }
       }
@@ -693,7 +701,7 @@ loadDetector()
   .then(async () => {
     $("#model-status").innerHTML = `<span class="pulse"></span><span class="txt">Yapay zekâ hazır · Cihazında, internetsiz çalışır</span>`;
     $("#drawer").classList.add("awake");
-    loadClip().catch((e) => console.warn("CLIP yüklenemedi", e));   // arka planda
+    startClip().catch(() => {});   // arka planda
     if (params.get("img")) {
       await loadDemo();
       // Geliştirici testi: &manual=phone,tablet&flow=review|result

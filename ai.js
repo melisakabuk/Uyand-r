@@ -51,9 +51,15 @@ async function embedRegion(source, rect) {
   const pad = 0.08;
   const x = Math.max(0, r.x - r.w * pad), y = Math.max(0, r.y - r.h * pad);
   const w = Math.min(sw - x, r.w * (1 + 2 * pad)), h = Math.min(sh - y, r.h * (1 + 2 * pad));
+  // CLIP işlemcisi merkezden kare kırpar; uzun kutuların uçları kesilmesin diye kareye tamamla (letterbox).
+  const S = 256;
   const c = document.createElement("canvas");
-  c.width = 256; c.height = Math.max(1, Math.round((256 * h) / w));
-  c.getContext("2d").drawImage(source, x, y, w, h, 0, 0, c.width, c.height);
+  c.width = S; c.height = S;
+  const g = c.getContext("2d");
+  g.fillStyle = "#808080";
+  g.fillRect(0, 0, S, S);
+  const k = S / Math.max(w, h), dw = w * k, dh = h * k;
+  g.drawImage(source, x, y, w, h, (S - dw) / 2, (S - dh) / 2, dw, dh);
   const img = await RawImage.fromCanvas(c);
   const { image_embeds } = await vision(await processor(img));
   return norm(Array.from(image_embeds.data));
