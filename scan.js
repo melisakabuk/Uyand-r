@@ -209,17 +209,16 @@ async function loop() {
 
 // ---------- Fotoğraf ----------
 export async function analyzePhoto(file) {
-  stopCamera();
-  resetScan();
-  stageCard = null;
   const img = new Image();
   img.src = URL.createObjectURL(file);
   try { await img.decode(); }
-  catch (e) {                                              // T-11
+  catch (e) {                                              // T-11: önceki tarama korunur
     toast("Bu fotoğraf açılamadı. JPG ya da PNG dene (HEIC desteklenmiyor olabilir).", "i-info");
-    if (!state.kind) { stageCard = { kind: "idle" }; renderStage(); }
     return;
   }
+  stopCamera();
+  resetScan();
+  stageCard = null;
   state.kind = "photo";
   state.image = img; state.source = img;
   $("#hud-txt").textContent = "FOTOĞRAF · Yapay zekâ cihazında çalışıyor";

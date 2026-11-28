@@ -135,7 +135,7 @@ function pathCard(it, d, path, plan) {
   return `<button type="button" class="path-card ${chosen ? "chosen" : ""} ${rec ? "rec" : ""}" data-uid="${it.uid}" data-path="${path}" aria-pressed="${chosen}" ${ready ? "" : "disabled"}>
     <span class="pc-head">${icon(p.icon)}<span class="pc-title">${pathTitle(path, d)}</span>${tag}</span>
     ${ready ? `${chosen && plan.needWipe ? "<span class=\"wipe-slot\"></span>" : ""}<span class="pc-sub">${sub}</span>
-      ${items.length ? `<span class="pc-list">${items.map((x) => `<span>${x}</span>`).join("")}</span>` : ""}${cardsNote}` : ""}
+      ${items.length && chosen ? `<span class="pc-list">${items.map((x) => `<span>${x}</span>`).join("")}</span>` : ""}${cardsNote}` : ""}
   </button>`;
 }
 function routeChip(it, d, plan) {
@@ -161,7 +161,7 @@ function renderReview() {
       <div class="qs">
         <div class="q"><p class="ql" id="${q1}">1. ${d.name} çalışıyor mu?</p>${radios(it, "works", worksOptions(d), q1)}
           ${d.repairable ? `<p class="qhelp">Emin değilsen “Açılıyor ama sorunlu”yu seç.</p>` : ""}</div>
-        ${plan.askWiped ? `<div class="q"><p class="ql" id="${q2}">2. Verilerini sildin mi?</p><p class="qhelp ex">Fotoğraflar, mesajlar, hesaplar…</p>${radios(it, "wiped", WIPED_OPTIONS, q2)}</div>`
+        ${plan.askWiped ? `<div class="q"><p class="ql" id="${q2}">2. Verilerini sildin mi? <span class="qex">Fotoğraflar, mesajlar, hesaplar…</span></p>${radios(it, "wiped", WIPED_OPTIONS, q2)}</div>`
           : !d.hasData ? `<div class="q"><p class="na">Bu cihaz kişisel veri taşımaz.</p></div>` : ""}
       </div>
       <p class="paths-label">Senin için önerilen yol</p>

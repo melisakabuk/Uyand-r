@@ -104,11 +104,11 @@ body[data-route="tara"] .foot { display: none; }
 
 /* ---------- Ana sayfa ---------- */
 #screen-home { background: radial-gradient(60% 50% at 70% 0%, rgba(75,227,176,.08), transparent 70%); }
-.home { padding-top: 26px; }
+.home { padding-top: 18px; }
 .home h1 { font-size: clamp(2.2rem, 4.2vw, 3.3rem); line-height: 1.05; font-weight: 800; letter-spacing: -.03em; margin: 8px 0 10px; }
-.lead { font-size: 1.06rem; color: var(--text-2); max-width: 820px; }
+.lead { font-size: 1.06rem; color: var(--text-2); max-width: 1000px; }
 .entries { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-top: 22px; }
-.entry-card { display: flex; flex-direction: column; gap: 6px; min-height: 196px; padding: 20px; border-radius: var(--r-md); background: var(--surface-grad);
+.entry-card { display: flex; flex-direction: column; gap: 6px; min-height: 176px; padding: 20px; border-radius: var(--r-md); background: var(--surface-grad);
   border: 1.5px solid var(--line-control); box-shadow: var(--hi), var(--lift); color: var(--text); text-decoration: none; transition: border-color .2s, transform .15s; }
 a.entry-card:hover { border-color: var(--wake); transform: translateY(-2px); }
 .entry-ic { display: flex; gap: 6px; color: var(--text); }
@@ -240,9 +240,10 @@ a.entry-card:hover { border-color: var(--wake); transform: translateY(-2px); }
 /* AKIS_A §4.2 C1: seçili seçenek kenarlı (dolu nane değil); dört ipucu: işaret, kenar, zemin, ağırlık */
 .seg button.sel { background: var(--wake-tint); border: 2px solid var(--wake); font-weight: 700; }
 .seg button.sel .mark { border-color: var(--wake); background: var(--wake); color: var(--wake-ink); }
-.paths-label { margin-top: 18px; font-size: .78rem; text-transform: uppercase; letter-spacing: .08em; color: var(--text-2); font-weight: 700; }
+.paths-label { margin-top: 14px; font-size: .78rem; text-transform: uppercase; letter-spacing: .08em; color: var(--text-2); font-weight: 700; }
 .paths-wait { color: var(--text-2); font-size: .89rem; margin-top: 4px; }
-.paths { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 8px; }
+.paths { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 8px; align-items: start; }
+.qex { font-weight: 400; color: var(--text-2); font-size: .83rem; margin-left: 6px; }
 .paths.n2 { grid-template-columns: repeat(2, 1fr); max-width: 780px; }
 .path-card { display: flex; flex-direction: column; gap: 6px; text-align: left; padding: 14px 16px; border-radius: var(--r-md); background: var(--surface-grad);
   border: 1.5px solid var(--line-control); cursor: pointer; color: var(--text); box-shadow: var(--hi); min-height: 64px; }
@@ -259,11 +260,12 @@ a.entry-card:hover { border-color: var(--wake); transform: translateY(-2px); }
 .pc-note .ic { width: 16px; height: 16px; margin-top: 2px; }
 .path-card.chosen { background: linear-gradient(180deg, var(--wake-tint), #141D26); border: 2px solid var(--wake); box-shadow: 0 0 28px -10px rgba(75,227,176,.5); }
 .path-card.chosen .pc-head .ic { color: var(--wake); }
-.wipe-warn { display: flex; gap: 10px; padding: 10px 12px; border-radius: var(--r-sm); background: var(--bg); border: 1px solid var(--wake-25); font-size: .83rem; }
+.wipe-warn { display: flex; gap: 10px; padding: 8px 12px; border-radius: var(--r-sm); background: var(--bg); border: 1px solid var(--wake-25); font-size: .83rem; }
 .wipe-warn .ic { color: var(--wake); margin-top: 2px; }
 .wipe-warn b { display: block; font-size: .94rem; }
 .wipe-warn span { color: var(--text-2); }
 .actions { display: flex; justify-content: space-between; align-items: center; gap: 16px; margin-top: 18px; flex-wrap: wrap; }
+#screen-review .actions { position: sticky; bottom: 0; z-index: 5; margin-top: 12px; padding: 12px 0; background: linear-gradient(180deg, rgba(11,16,21,0), var(--bg) 30%); }
 /* çok cihaz satırları */
 .rows { display: flex; flex-direction: column; gap: 10px; margin-top: 14px; }
 .row { display: grid; grid-template-columns: 200px 1.25fr 1fr 230px; gap: 16px; align-items: center; padding: 10px 16px; background: var(--surface-grad); border: 1px solid var(--line-2);
@@ -291,19 +293,19 @@ a.entry-card:hover { border-color: var(--wake); transform: translateY(-2px); }
 .route .badge .ic { width: 15px; height: 15px; color: var(--wake); }
 
 /* ---------- Planım ---------- */
-.plan-hero { position: relative; isolation: isolate; text-align: center; padding: 18px 0 6px; }
+.plan-hero { position: relative; isolation: isolate; text-align: center; padding: 8px 0 2px; }
 .sunrise { position: absolute; z-index: -1; left: 50%; top: -4px; width: min(560px, 100%); transform: translateX(-50%); overflow: visible; }
 .sunrise path { fill: none; stroke-linecap: round; }
-.sunrise .sun { stroke: var(--wake); stroke-width: 2; opacity: .35; filter: drop-shadow(0 0 18px rgba(75,227,176,.5)); stroke-dasharray: 566; animation: draw 1.2s var(--ease-out) both; }
+.sunrise .sun { stroke: var(--wake); stroke-width: 2; opacity: .25; filter: drop-shadow(0 0 18px rgba(75,227,176,.5)); stroke-dasharray: 566; animation: draw 1.2s var(--ease-out) both; }
 .sunrise .horizon { stroke: var(--line-2); stroke-width: 1.5; transform-origin: center; animation: horizon 1.2s var(--ease-out) both; }
 @keyframes draw { from { stroke-dashoffset: 566; } }
 @keyframes horizon { from { transform: scaleX(0); } }
 .plan-hero h1 { display: flex; align-items: center; justify-content: center; gap: 18px; flex-wrap: wrap; }
-.plan-hero .big { font-size: 5.3rem; font-weight: 800; line-height: .9; letter-spacing: -.04em; color: var(--wake); text-shadow: 0 0 40px rgba(75,227,176,.4); font-variant-numeric: tabular-nums; }
+.plan-hero .big { font-size: 4.2rem; font-weight: 800; line-height: .9; letter-spacing: -.04em; color: var(--wake); text-shadow: 0 0 40px rgba(75,227,176,.4); font-variant-numeric: tabular-nums; }
 .plan-hero .hero-t { font-size: 1.78rem; }
 .plan-hero .split { color: var(--text-2); margin-top: 6px; }
-.plan-rows { list-style: none; padding: 0; margin: 16px 0 0; display: grid; gap: 10px; }
-.plan-row { background: var(--surface-grad); border: 1px solid var(--line-2); border-radius: var(--r-md); padding: 12px 18px; box-shadow: var(--hi), var(--lift); animation: rise .45s var(--ease-out) both; animation-delay: calc(.3s + var(--i) * .12s); }
+.plan-rows { list-style: none; padding: 0; margin: 12px 0 0; display: grid; gap: 8px; }
+.plan-row { background: var(--surface-grad); border: 1px solid var(--line-2); border-radius: var(--r-md); padding: 8px 18px 10px; box-shadow: var(--hi), var(--lift); animation: rise .45s var(--ease-out) both; animation-delay: calc(.3s + var(--i) * .12s); }
 .no-anim .plan-row, .no-anim .sunrise path { animation: none; }
 @keyframes rise { from { opacity: 0; transform: translateY(12px); } }
 .pr-head { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
@@ -313,18 +315,19 @@ a.entry-card:hover { border-color: var(--wake); transform: translateY(-2px); }
 .pr-path.reuse { background: var(--wake-tint); border-color: var(--wake-25); }
 .pr-path .ic { width: 18px; height: 18px; }
 .pr-actions { margin-left: auto; display: flex; align-items: center; gap: 4px; }
-.pr-actions a { min-height: 44px; display: inline-flex; align-items: center; padding: 0 8px; font-size: .89rem; }
-.pr-actions .rm { background: none; border: 0; color: var(--text-3); width: 44px; height: 44px; display: grid; place-items: center; cursor: pointer; }
-.plan-row .steps { margin: 6px 0 0; padding-left: 22px; display: grid; gap: 2px; }
-.plan-row .steps li { padding-left: 4px; font-size: .94rem; }
+.pr-actions a { min-height: 40px; display: inline-flex; align-items: center; padding: 0 8px; font-size: .89rem; }
+.pr-actions .rm { background: none; border: 0; color: var(--text-3); width: 40px; height: 40px; display: grid; place-items: center; cursor: pointer; }
+.plan-row .steps { margin: 2px 0 0; padding-left: 22px; display: grid; gap: 2px; }
+.plan-row .steps li { padding-left: 4px; font-size: .89rem; }
 .plan-row .steps li .ic { width: 16px; height: 16px; color: var(--wake); vertical-align: -2px; margin-right: 6px; }
 .plan-row .steps li.st-warn .ic { color: var(--text-2); }
-.plan-row .steps a { margin-left: 10px; font-size: .83rem; display: inline-flex; align-items: center; gap: 4px; min-height: 32px; }
+.plan-row .steps a { margin-left: 10px; font-size: .83rem; display: inline-flex; align-items: center; gap: 4px; min-height: 28px; }
 .plan-row .steps a .ic { width: 14px; height: 14px; margin: 0; color: inherit; }
 .metal { margin-top: 10px; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; padding: 10px 16px; border-radius: var(--r-md); border: 1px solid var(--line-2); background: var(--surface-2); }
 .metal .mh { display: inline-flex; gap: 8px; align-items: center; font-size: .78rem; text-transform: uppercase; letter-spacing: .08em; color: var(--text-2); font-weight: 700; }
 .metal .mh .ic { color: var(--wake); width: 18px; height: 18px; }
 .metal .mv { font-weight: 800; font-variant-numeric: tabular-nums; }
+#screen-plan .actions { margin-top: 12px; }
 .plan-actions .sec-link { display: inline-flex; align-items: center; gap: 6px; color: var(--text-2); min-height: 44px; font-size: .89rem; }
 .empty-plan { padding: 40px 0; display: flex; flex-direction: column; gap: 14px; align-items: flex-start; }
 .empty-plan h1 { font-size: 2rem; }

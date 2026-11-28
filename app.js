@@ -95,8 +95,12 @@ document.addEventListener("keydown", (e) => {
 
 // Shift+D: yedek demo fotoğrafı. demo/cekmece.jpg yoksa test fotoğrafına DÜŞMEZ; zarifçe bildirir (T-01).
 async function loadBackupDemo() {
-  const r = await fetch("demo/cekmece.jpg", { method: "HEAD" }).catch(() => null);
-  if (!r || !r.ok) { toast("Demo fotoğrafı yok: demo/cekmece.jpg henüz eklenmedi.", "i-info"); return; }
+  // Önce klasör listesine bakılır (python http.server): dosya yoksa 404 isteği ve konsol hatası oluşmaz.
+  let exists = false;
+  const list = await fetch("demo/").catch(() => null);
+  if (list && list.ok) exists = /href="cekmece\.jpg"/.test(await list.text());
+  else { const r = await fetch("demo/cekmece.jpg", { method: "HEAD" }).catch(() => null); exists = !!(r && r.ok); }
+  if (!exists) { toast("Demo fotoğrafı yok: demo/cekmece.jpg henüz eklenmedi.", "i-info"); return; }
   if (!location.hash.startsWith("#/tara")) go("#/tara");
   await scan.loadDemoPhoto("demo/cekmece.jpg");
 }
