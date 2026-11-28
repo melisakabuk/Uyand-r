@@ -1,0 +1,13 @@
+<!doctype html><meta charset="utf-8"><title>ai test</title>
+<body></body><script>window.onerror=(m)=>document.body.append("WINERR "+m);window.addEventListener("unhandledrejection",e=>document.body.append("REJ "+e.reason));</script><script type="module">
+import { identifyCenter, phoneCondition } from "./ai.js";
+const img = new Image(); img.src = new URLSearchParams(location.search).get("img") || "demo/test_coco_kumanda.jpg"; await img.decode();
+try {
+  const t0 = performance.now();
+  const r = await identifyCenter(img, 0.9);
+  document.body.append("AI_IDENTIFY ", (performance.now()-t0|0)+"ms total", r.ms+"ms infer", JSON.stringify(r.slice(0,4).map(x=>[x.key, +(x.p*100).toFixed(1)])));
+  const c = await phoneCondition(img, {originX:0, originY:0, width:img.naturalWidth, height:img.naturalHeight});
+  document.body.append(" AI_COND ", JSON.stringify(c));
+  document.title = "OK";
+} catch (e) { document.body.append("AI_ERR " + e.message + " " + e.stack); document.title = "ERR"; }
+</script>

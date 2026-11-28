@@ -1,0 +1,12 @@
+# Sırlar ve yerel ayarlar
+.env
+.env.*
+*.key
+secrets*
+# Araç çıktıları
+node_modules/
+__pycache__/
+.DS_Store
+Thumbs.db
+# Lisansı belirsiz test görselleri (yalnız yerel test için)
+demo/test_*

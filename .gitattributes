@@ -1,0 +1,6 @@
+# Kütüphane ve model dosyaları olduğu gibi saklanır
+vendor/** -text
+*.wasm binary
+*.onnx binary
+*.tflite binary
+*.woff2 binary
