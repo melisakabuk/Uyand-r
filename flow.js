@@ -4,6 +4,8 @@ import { CATALOG, BY_ID, PATHS, TAGS } from "./data.js";
 import { buildIndex, search, normalizeTR } from "./search.js";
 import { decide, worksOptions, WIPED_OPTIONS, availablePaths, wipeHref } from "./decide.js";
 import { setQuiet, go } from "./router.js";
+import { markDelivered, undoDelivered, impactBox, deliverButton } from "./cuzdan.js";
+let justDone = null;
 
 const INDEX = buildIndex(CATALOG);
 const dev = (it) => BY_ID[it.type];
@@ -256,7 +258,7 @@ function renderPlan(animate) {
       <p class="split">${split}</p>
     </div>
     <ol class="plan-rows">${plans.map(({ it, d, plan }, i) => `
-      <li class="plan-row" style="--i:${i}">
+      <li class="plan-row" style="--i:${i}" data-row="${it.uid}">
         <div class="pr-head">
           <span class="pr-dev">${icon(d.icon)}${d.name}</span>
           <span class="pr-path ${plan.path}">${icon(PATHS[plan.path].icon)}${pathTitle(plan.path, d)}</span>
@@ -264,11 +266,12 @@ function renderPlan(animate) {
             <button class="rm" data-rm="${it.uid}" aria-label="${d.name} plandan kaldır">${icon("i-x")}</button></span>
         </div>
         <ol class="steps">${plan.steps.map((s) => `<li class="st-${s.kind}">${s.kind === "wipe" ? icon("i-shield") : s.kind === "warn" ? icon("i-ban") : ""}<span>${s.text}</span>${s.link ? `<a href="${s.link.href}">${s.link.label}${icon("i-arrow-right")}</a>` : ""}</li>`).join("")}</ol>
+        ${it.delivered && it.delivered.path === plan.path ? impactBox(it, d, justDone === it.uid) : deliverButton(it)}
       </li>`).join("")}
     </ol>
     ${phones ? `<div class="metal"><span class="mh">${icon("i-gem")}Çekmecedeki küçük maden</span>
       <span class="mv">≈${phones * 36} mg altın · ≈${phones * 90} mg gümüş</span>
-      <span class="datatag">${icon("i-info")}${phones} telefon × bir örnek telefondaki değer (Plymouth Üniv., 2019)</span></div>` : ""}
+      <span class="datatag">${icon("i-info")}${phones} telefon × bir örnek telefondaki değer (Plymouth Üniv., 2019)</span><span class="fine m-note">${BY_ID.phone.xrayNote2}</span></div>` : ""}
     <div class="actions plan-actions">
       <a class="btn primary" href="#/" id="btn-add-more">${icon("i-plus")}Başka cihaz ekle</a>
       <a class="sec-link" href="#/topluluklar">Bunu okulunda, ofisinde ya da apartmanında kampanyaya dönüştür${icon("i-arrow-right")}</a>
@@ -277,5 +280,14 @@ function renderPlan(animate) {
   else page.classList.add("no-anim");
   if (animate) page.classList.remove("no-anim");
   page.querySelectorAll("[data-edit]").forEach((a) => (a.onclick = (e) => { e.preventDefault(); store.review = [a.dataset.edit]; go("#/karar"); }));
+  page.querySelectorAll("[data-done]").forEach((b) => (b.onclick = () => {
+    const it = getItem(b.dataset.done); if (!it) return;
+    markDelivered(it, decide(it, dev(it)).path); justDone = it.uid; renderPlan(false); justDone = null;
+    page.querySelector(`[data-row="${it.uid}"] .dl-h`)?.focus({ preventScroll: false });
+  }));
+  page.querySelectorAll("[data-undo]").forEach((b) => (b.onclick = () => {
+    const it = getItem(b.dataset.undo); if (!it) return;
+    undoDelivered(it); renderPlan(false); page.querySelector(`[data-done="${it.uid}"]`)?.focus();
+  }));
   page.querySelectorAll("[data-rm]").forEach((b) => (b.onclick = () => { removeItem(b.dataset.rm); renderPlan(false); $("#plan-h1")?.focus(); }));
 }

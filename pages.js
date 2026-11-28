@@ -117,6 +117,7 @@ const USED_IN = {
   "S-036": "Tarama kartı ve plan: telefondaki altın / gümüş",
   "S-019": "Nereye: bağış girişimleri", "S-059": "Nereye: bağış girişimleri",
   "S-052": "Nereye: ikinci el örneği", "S-053": "Nereye: ikinci el örneği",
+  ...Object.fromEntries(["S-064", "S-065", "S-066", "S-067", "S-068", "S-069", "S-070", "S-071", "S-072", "S-073", "S-074"].map((s) => [s, "Planım: tahmini çevresel yarar aralığı"])),
   "S-040": "Nereye: operatör kutusu örneği", "S-051": "Nereye: operatör kutusu örneği", "S-048": "Nereye: mağaza uygulaması örneği",
 };
 export function enterAbout(query, opts, anchor) {
@@ -139,13 +140,16 @@ export function enterAbout(query, opts, anchor) {
         <li><b>Gerçek:</b> cihaz seçme ve arama, karar kuralları, veri silme ve kanal bilgileri (kaynaklarıyla).</li>
         <li><b>Gerçek yapay zekâ, doğruluğu henüz ölçülmedi:</b> kamerayla cihaz bulma ve tanıma; telefon ekranı ipucu öneridir, karar değildir.</li>
         <li><b>Görsel temsil:</b> “röntgen” görünümü.</li>
+        <li><b>Kaynaklı yanıt asistanı (üretken yapay zekâ değil):</b> “Uyandır'a sor”, soruyu bu sitedeki kaynaklı cevaplarla eşleştirir; eşleşme yoksa bilmediğini söyler. İnternetsiz çalışır.</li>
+        <li><b>Tahmin:</b> Planım'daki “Tahmini çevresel yarar”. Telefon, tablet ve dizüstü için üretici raporlarından türetilmiş aralık; ikame oranı (%30–60) bir varsayımdır. Diğer cihazlarda ve geri dönüşümde yalnızca nitel ifade.</li>
+        <li><b>Simülasyon ve konsept:</b> İyilik Cüzdanı bir demo hesabıdır; QR onayı simüledir, bağış fonu örnektir ve puan paraya dönüşmez.</li>
         <li><b>Örnek veri:</b> Topluluklar sayfasındaki okul panosu.</li>
-        <li><b>Yok:</b> harita, nokta listesi, hesap, sunucu, ortaklık.</li>
+        <li><b>Yok:</b> harita, nokta listesi, gerçek hesap, sunucu, ortaklık.</li>
       </ul></section>
     <section id="kaynaklar"><h2>Kaynaklar</h2>
       <div class="table-wrap"><table class="src-table"><thead><tr><th>Konu</th><th>Kaynak</th><th>Nerede kullanılıyor</th></tr></thead>
       <tbody>${Object.entries(SOURCES).map(([id, s]) => `<tr data-src="${id}"><td>${esc(s.topic)}</td><td>${ext(s.url, esc(s.name))}</td><td>${esc(USED_IN[id] || "")}</td></tr>`).join("")}</tbody></table></div>
       <p class="fine">Son kontrol: ${CHECKED}. Haber ve şirket sayfaları örnek kanal için kullanılır; resmî kurallar yönetmelikten gelir.</p></section>
-    <section><h2>Gizlilik</h2><p>Uyandır'da hesap ya da kayıt yoktur.${PRIVACY_VERIFIED ? " Kamera görüntüsü ve yüklediğin fotoğraf yalnızca tarayıcında işlenir; hiçbir sunucuya gönderilmez." : ""}</p></section>`;
+    <section><h2>Gizlilik</h2><p>Uyandır'da gerçek bir hesap ya da kayıt yoktur. İyilik Cüzdanı puanları yalnızca bu tarayıcıda saklanır. Soru-cevap asistanı sorularını dışarı göndermez.${PRIVACY_VERIFIED ? " Kamera görüntüsü ve yüklediğin fotoğraf yalnızca tarayıcında işlenir; hiçbir sunucuya gönderilmez." : ""}</p></section>`;
   if (anchor) setTimeout(() => document.getElementById(anchor)?.scrollIntoView(), 0);
 }

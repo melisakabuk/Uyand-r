@@ -13,7 +13,7 @@ Kapsam ve kararlar: `04_urun/KAPSAM_GENISLETME.md` (Seçenek A), `DECISION_LOG.m
 - `baslat.bat` dosyasına çift tıkla. Ya da bu klasörde: `python -m http.server 8000 --bind 127.0.0.1`
 - Tarayıcıda `http://127.0.0.1:8000/` adresini aç.
 - Dosyayı çift tıklayıp `file://` ile açma. Bu durumda modeller yüklenmez.
-- Mantık testleri (Node 22): `node tests/logic_test.mjs` (arama ve karar motoru, 50 kontrol).
+- Mantık testleri (Node 22): `node tests/logic_test.mjs` (arama, karar motoru, soru-cevap eşleştirici, etki seçimi, cüzdan; 102 kontrol).
 
 ## Rotalar (hash yönlendirici; adres çubuğundan doğrudan açılır, geri tuşu çalışır)
 | Adres | Sayfa |
@@ -27,6 +27,8 @@ Kapsam ve kararlar: `04_urun/KAPSAM_GENISLETME.md` (Seçenek A), `DECISION_LOG.m
 | `#/nereye?yol=ver\|onar\|geri` | Nereye götürürüm?: kanal türleri, yasal dayanak, örnek kanallar |
 | `#/veri-sil?cihaz=apple\|android\|samsung\|bilgisayar` | Veri silme rehberi ve resmî Türkçe bağlantılar |
 | `#/topluluklar` | Kampanya fikri ve **örnek** okul panosu |
+| `#/sor?q=…` | Uyandır'a sor: kaynaklı yanıt asistanı (sağ alttaki "Uyandır'a sor" panelinin tam sayfası) |
+| `#/cuzdan` | İyilik Cüzdanı (demo hesabı): puanlar, QR onayı (simülasyon), örnek bağış fonu |
 | `#/hakkinda` | Hakkında, etiketlerin anlamı, kaynaklar (`#/hakkinda#kaynaklar`), gizlilik |
 
 ## Demo bayrakları ve kısayollar
@@ -53,13 +55,17 @@ Not: `demo/test_coco_kumanda.jpg` lisansı belirsiz bir test görselidir (`.giti
 | "Röntgen" görünümü | Görsel temsil (simüle) | Cihazın içi görülmez: filtre efekti ve nitel bileşen bilgisi. Tek rakamlı değer telefon için (S-036, tek örnek telefon) |
 | Nereye götürürüm? kanal türleri | Gerçek bilgi | Belediye merkezi (S-044 Md. 8), satıcı geri alımı ve mağaza kabı (Md. 10), kayıt dışı uyarısı (Md. 11). Örnek kanallar: Getmobil (S-052), EasyCep (S-053), Turkcell (S-040), Vodafone (S-051, haber), MediaMarkt ve Mol-e (S-048, haber). **Örnek; ortaklık yoktur.** Nokta listesi ve harita yok |
 | Veri silme bağlantıları | Gerçek | Apple S-042, Google S-043, Samsung S-061. Bilgisayar için doğrulanmış resmî sayfa yok, bağlantı verilmedi |
+| Uyandır'a sor (`qa.js`, `data.js` QA, 33 niyet) | Gerçek kural tabanlı eşleştirme; **üretken yapay zekâ değil** | search.js normalizasyonu + anahtar sözcük puanı. Cevaplar yalnızca data.js'deki kaynaklı içerikten; kaynaksız olanlar "Genel öneri / Uyandır hakkında" etiketli. Eşleşme yoksa "Bunu bilmiyorum" + Seç/Ara. Çevrim dışı |
+| Tahmini çevresel yarar (Planım, "Teslim ettim / verdim") | Tahmin | `06_etki_analizi/ETKI_DEGERLERI_v1.md` §6 blokları aynen (`IMPACT`, `IMPACT_META`, `IMPACT_TEXT`). Aralık yalnızca telefon (11–34), tablet (16–35), dizüstü (30–73 kg CO₂e), ver/sat ve onar yolunda; ikame oranı %30–60 **varsayım**; kaynak S-064–S-074 (üretici çevre raporları). Diğer cihazlar ve geri dönüşüm: nitel metin. Etki dosyası taslak, bağımsız kontrol bekliyor |
+| Kutlama anı | Görsel | `prefers-reduced-motion`'da animasyon çizilmez |
+| İyilik Cüzdanı | Demo / simülasyon / konsept | Puanlar `localStorage` (`uyandir-wallet-v1`, try/catch). Kurallar sabit ürün kuralı (ver/sat 30, onar 20, geri dönüştür 10), çevresel ölçü değil. "QR'ı okut (demo)" onayı simüle eder. Bağış fonu örnek; gerçek fon yok, puan paraya dönüşmez |
 | Topluluklar panosu | Örnek veri | "Örnek veri" etiketli, statik; kullanıcının planı panoya eklenmez |
-| Hesap, sunucu, veritabanı, harita, nokta listesi, ortaklık, watsonx | Yok | D-013, D-016 |
+| Gerçek hesap, sunucu, veritabanı, harita, nokta listesi, ortaklık, watsonx, LLM | Yok | D-013, D-016 |
 
 Kaynak kimlikleri `SOURCE_REGISTER.md` içindedir. Arayüzde S-kimliği değil okunur ad gösterilir; tam liste `#/hakkinda#kaynaklar`.
 
 ## Gizlilik
-Sunucu ve hesap yoktur; sepet ve cevaplar yalnızca bellekte tutulur (sayfa yenilenince sıfırlanır). Tek kalıcı tercih "yazı boyutu"dur (tarayıcıda). 2026-11-28 geliştirici testinde (headless Chrome, internet ad çözümlemesi kapatılmış) kamera ve fotoğraf akışı boyunca tüm istekler `127.0.0.1` adresine giden GET istekleriydi; dış istek ve GET dışı istek yoktu. "Fotoğrafın sunucuya gönderilmez" cümlesi bu teste dayanarak Hakkında sayfasında yer alır. Ayrıntı: `08_test_ve_kontrol/GELISTIRICI_TEST_v3.md`.
+Sunucu ve hesap yoktur; sepet ve cevaplar yalnızca bellekte tutulur (sayfa yenilenince sıfırlanır). Tarayıcıda kalıcı olan yalnızca "yazı boyutu" tercihi ve İyilik Cüzdanı puanlarıdır (demo hesabı, `localStorage`). Soru-cevap asistanı soruları dışarı göndermez. 2026-11-28 geliştirici testinde (headless Chrome, internet ad çözümlemesi kapatılmış) kamera ve fotoğraf akışı boyunca tüm istekler `127.0.0.1` adresine giden GET istekleriydi; dış istek ve GET dışı istek yoktu. "Fotoğrafın sunucuya gönderilmez" cümlesi bu teste dayanarak Hakkında sayfasında yer alır. Ayrıntı: `08_test_ve_kontrol/GELISTIRICI_TEST_v3.md`.
 
 ## Dosyalar
 | Dosya | İçerik |
@@ -73,6 +79,9 @@ Sunucu ve hesap yoktur; sepet ve cevaplar yalnızca bellekte tutulur (sayfa yeni
 | `search.js`, `decide.js` | Arama ve karar motoru (saf fonksiyonlar) |
 | `flow.js` | Seç, Ara, Karar, Plan |
 | `pages.js` | Nereye, Veri silme, Topluluklar, Hakkında |
+| `qa.js`, `ask.js` | Soru-cevap eşleştirici (saf) ve sohbet arayüzü (panel + `#/sor`) |
+| `wallet.js`, `cuzdan.js` | Cüzdan mantığı (saf + localStorage) ve teslim anı / cüzdan sayfası |
+| `.nojekyll` | GitHub Pages için (Jekyll işlemesini kapatır) |
 | `scan.js` | Tara: tespit, doğrulama, röntgen çizimi, kamera, fotoğraf; modelleri dinamik `import()` ile yükler |
 | `ai.js` | Model 2 (MobileCLIP); yalnızca `scan.js` yükler |
 | `tests/logic_test.mjs` | Node testleri |
@@ -82,6 +91,8 @@ Sunucu ve hesap yoktur; sepet ve cevaplar yalnızca bellekte tutulur (sayfa yeni
 - `demo/cekmece.jpg` yok; Shift+D yedek demosu fotoğraf eklenene kadar çalışmaz (T-01).
 - Tanıma doğruluğu gerçek telefon/dizüstüyle ölçülmedi; testler sahte kamera ve tek bir test görseliyle yapıldı.
 - Model yükleme süresi demo makinesinde ve Zoom açıkken ölçülmedi. Demoda `?warm=1` kullan.
-- Sayfa yenilenince plan sıfırlanır (bilinçli: veri saklanmaz).
+- Sayfa yenilenince plan sıfırlanır (bilinçli: veri saklanmaz). Cüzdan puanları kalır; "Teslim ettim" işareti plan satırıyla birlikte sıfırlanır.
+- Asistan anahtar sözcükle eşleştirir; beklenmedik ifadelerde "Bunu bilmiyorum" der ya da yakın bir niyete gidebilir (ör. "bitcoin fiyatı" → fiyat sorusu cevabı). Gerçek kullanıcı sorularıyla denenmedi.
+- Etki aralıkları kaynakları S-064–S-074 `SOURCE_REGISTER.md`'de kayıtlı; etki dosyası taslaktır ve bağımsız kontrol bekler.
 - 1366×768'de tek cihazlı Karar ekranı alt kısmı hafif kayar; "Planımı göster" düğmesi yapışkandır, her zaman görünür.
 - Kumanda için "pilleri ayrı topla" adımı, kaynak gerektirdiği için (AKIS_A §7) eklenmedi.

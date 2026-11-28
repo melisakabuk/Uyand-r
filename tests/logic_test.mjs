@@ -50,5 +50,52 @@ ok(k("charger", "sorunlu", null).path === "recycle", "onarılamaz cihazda sorunl
 ok(k("phone", "evet", "evet").recommended === "reuse", "öneri reuse");
 ok(!T.flatMap((t) => t[0].steps.map((s) => s.text)).join(" ").match(/\d/),"karar adımlarında rakam yok");
 
+// --- Soru-cevap (D-017) ---
+const { QA, SOURCES, IMPACT, impactFor, POINTS } = await import("../data.js");
+const { buildQA, answerQA } = await import("../qa.js");
+const W = await import("../wallet.js");
+const qi = buildQA(QA);
+ok(QA.length >= 25 && QA.length <= 40, `QA sayısı ${QA.length} (25–40)`);
+ok(new Set(QA.map((x) => x.id)).size === QA.length, "QA kimlikleri tekil");
+ok(QA.every((x) => x.sources.every((s) => SOURCES[s])), "QA kaynakları SOURCES'ta");
+ok(QA.every((x) => x.sources.length || x.srcLabel), "kaynaksız cevap etiketli");
+ok(QA.every((x) => !/undefined|NaN/.test(x.a)), "cevap metninde undefined yok");
+const qcases = [
+  ["Eski telefonumu nereye atarım?", "nereye"], ["çöpe atabilir miyim", "nereye"],
+  ["iPhone verimi nasıl silerim", "silapple"], ["Android telefonu sıfırlama", "silandroid"],
+  ["samsung galaxy verileri silmek", "silsamsung"], ["verimi nasıl silerim", "silgenel"],
+  ["laptopu satmadan önce", "silpc"], ["telefonum bozuk açılmıyor", "acilmiyor"],
+  ["ekranı kırık", "sorunlu"], ["powerbank nereye", "pil"], ["pilleri ne yapayım", "pil"],
+  ["bağış yapmak istiyorum", "bagis"], ["tamirci nerede", "onarim"], ["yönetmelik ne diyor", "yonetmelik"],
+  ["Uyandır verimi gönderiyor mu?", "gizlilik"], ["hurdacıya verebilir miyim", "kayitdisi"],
+  ["ikinci el satmak", "sat"], ["satıcı eskisini geri alır mı", "satici"], ["belediye topluyor mu", "belediye"],
+  ["telefonda altın var mı", "altin"], ["karbon etkisi", "etki"], ["puan nasıl kazanılır", "puan"],
+  ["en yakın toplama noktası", "yakin"], ["SIM kartı ne yapayım", "kart"], ["merhaba", "selam"],
+  ["televizyon", "tv"], ["sarj aleti", "aksesuar"], ["bu bir yapay zeka mı", "yapayzeka"],
+];
+for (const [q, want] of qcases) { const r = answerQA(qi, q); ok(r && r.item.id === want, `sor "${q}" → ${r && r.item.id} (beklenen ${want})`); }
+for (const q of ["akıllı süpürge", "hava durumu nasıl", "bitcoin", "samsung", "", "eski"]) ok(answerQA(qi, q) === null, `sor "${q}" eşleşmemeli`);
+
+// --- Etki (ETKI_DEGERLERI_v1) ---
+ok(impactFor("phone", "reuse").kind === "numeric" && impactFor("phone", "reuse").range.join("-") === "11-34", "telefon reuse 11–34");
+ok(impactFor("laptop", "repair").kind === "numeric" && /parça/.test(impactFor("laptop", "repair").note), "dizüstü onarım: parça notu");
+ok(impactFor("phone", "recycle").kind === "qual", "geri dönüşüm nitel");
+ok(impactFor("charger", "reuse").kind === "qual" && impactFor("desktop", "reuse").kind === "qual", "diğer cihazlar nitel");
+ok(Object.values(IMPACT).every((e) => e.src.every((s) => e.mode !== "numeric" || SOURCES[s])), "sayısal etki kaynakları SOURCES'ta");
+
+// --- Cüzdan ---
+let w = W.emptyWallet(), e1, e2;
+({ w, entry: e1 } = W.addEntry(w, { type: "phone", path: "reuse", at: 1 }));
+({ w, entry: e2 } = W.addEntry(w, { type: "cable", path: "recycle", at: 2 }));
+ok(W.totals(w).pending === POINTS.reuse + POINTS.recycle && W.totals(w).confirmed === 0, "iki kayıt beklemede");
+w = W.confirmEntry(w, e1.id);
+ok(W.totals(w).confirmed === 30 && W.totals(w).pending === 10 && W.totals(w).available === 30, "QR onayı");
+ok(W.removePending(w, e1.id).entries.length === 2, "onaylı kayıt geri alınamaz");
+ok(W.removePending(w, e2.id).entries.length === 1, "bekleyen kayıt geri alınır");
+let d = W.donate(w); ok(d.moved === 30 && W.totals(d.w).available === 0 && d.w.donated === 30, "bağış fonuna aktar");
+ok(W.donate(d.w).moved === 0, "aktarılacak puan kalmadı");
+ok(W.addEntry(w, { type: "phone", path: "yok" }).entry === null, "bilinmeyen yol puansız");
+ok(W.load().entries.length === 0, "localStorage yoksa (Node) boş cüzdan, hata yok");
+
 console.log(`${pass} geçti, ${fail} hata`);
 process.exit(fail ? 1 : 0);

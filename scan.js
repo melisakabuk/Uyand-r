@@ -401,8 +401,9 @@ function drawCard(ctx, dev, d, x, y, bw, bh, w, h, k, t, type) {
   cw = Math.max(cw, ctx.measureText(dev.name.toLocaleUpperCase("tr-TR")).width);
   ctx.font = `500 ${fsNote}px Inter, Segoe UI, sans-serif`;
   if (dev.xrayNote) cw = Math.max(cw, ctx.measureText(dev.xrayNote).width + 20 * k);
+  if (dev.xrayNote2) cw = Math.max(cw, ctx.measureText(dev.xrayNote2).width + 20 * k);
   cw += pad * 2 + 8 * k;
-  const ch = pad * 2 + fsTitle * 1.6 + rows.length * lh + (dev.xrayNote ? fsNote * 1.8 : 0);
+  const ch = pad * 2 + fsTitle * 1.6 + rows.length * lh + (dev.xrayNote ? fsNote * 1.8 : 0) + (dev.xrayNote2 ? fsNote * 1.4 : 0);
   let cx, cy;
   if (x + bw + 16 * k + cw < w) { cx = x + bw + 16 * k; cy = y; }
   else if (x - 16 * k - cw > 0) { cx = x - 16 * k - cw; cy = y; }
@@ -446,6 +447,7 @@ function drawCard(ctx, dev, d, x, y, bw, bh, w, h, k, t, type) {
     ctx.strokeStyle = "#AEBCC6"; ctx.lineWidth = 1.3 * k; ctx.stroke();
     ctx.fillText("i", cx + pad + 8.6 * k, ry + fsNote * 0.15);
     ctx.fillText(dev.xrayNote, cx + pad + 22 * k, ry + fsNote * 0.15);
+    if (dev.xrayNote2) ctx.fillText(dev.xrayNote2, cx + pad + 22 * k, ry + fsNote * 1.55);   // "Miktar model, yıl ve boyuta göre değişir."
   }
   ctx.restore();
 }

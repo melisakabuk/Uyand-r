@@ -1,4 +1,4 @@
-// Uyandır — ortak yardımcılar ve sepet/plan deposu (MIMARI_A §1.3, §2.6). Bellek dışında saklama yok.
+// Uyandır — ortak yardımcılar ve sepet/plan deposu (MIMARI_A §1.3, §2.6). Plan bellekte tutulur; localStorage yalnızca yazı boyutu ve İyilik Cüzdanı (wallet.js) içindir.
 export const $ = (s, root = document) => root.querySelector(s);
 export const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 export const params = new URLSearchParams(location.search);

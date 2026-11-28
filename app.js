@@ -5,6 +5,8 @@ import { route, startRouter, go, canGoBack, parseHash } from "./router.js";
 import { enterPick, leavePick, enterSearch, reviewGuard, enterReview, commitReview, onReviewChange, enterPlan } from "./flow.js";
 import { enterWhere, enterWipe, enterCommunity, enterAbout } from "./pages.js";
 import * as scan from "./scan.js";
+import { initAskFab, enterAsk } from "./ask.js";
+import { enterWallet } from "./cuzdan.js";
 import { BY_ID } from "./data.js";
 
 hooks.addManual = scan.addManual;
@@ -20,6 +22,8 @@ route("/plan", { screen: "screen-plan", title: "Planım", nav: "plan", enter: (q
 route("/nereye", { screen: "screen-where", title: "Nereye götürürüm?", nav: "where", enter: enterWhere });
 route("/veri-sil", { screen: "screen-wipe", title: "Veri silme", nav: "wipe", enter: enterWipe });
 route("/topluluklar", { screen: "screen-community", title: "Topluluklar", nav: "community", enter: enterCommunity });
+route("/sor", { screen: "screen-ask", title: "Uyandır'a sor", nav: "ask", enter: enterAsk });
+route("/cuzdan", { screen: "screen-wallet", title: "İyilik Cüzdanı", nav: "wallet", enter: enterWallet });
 route("/hakkinda", { screen: "screen-about", title: "Hakkında ve kaynaklar", nav: "about", enter: enterAbout });
 
 // ---------- Planım rozeti ----------
@@ -130,5 +134,6 @@ async function devFlags() {
   if (params.has("warm")) scan.ensureModels().catch(() => {});
 }
 
+initAskFab();
 startRouter();
 devFlags();
