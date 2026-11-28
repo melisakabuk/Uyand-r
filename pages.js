@@ -140,16 +140,19 @@ export function enterAbout(query, opts, anchor) {
         <li><b>Gerçek:</b> cihaz seçme ve arama, karar kuralları, veri silme ve kanal bilgileri (kaynaklarıyla).</li>
         <li><b>Gerçek yapay zekâ, doğruluğu henüz ölçülmedi:</b> kamerayla cihaz bulma ve tanıma; telefon ekranı ipucu öneridir, karar değildir.</li>
         <li><b>Görsel temsil:</b> “röntgen” görünümü.</li>
-        <li><b>Kaynaklı yanıt asistanı (üretken yapay zekâ değil):</b> “Uyandır'a sor”, soruyu bu sitedeki kaynaklı cevaplarla eşleştirir; eşleşme yoksa bilmediğini söyler. İnternetsiz çalışır.</li>
+        <li><b>Kaynaklı yanıt asistanı:</b> “Uyandır'a sor”, soruyu önce bu sitedeki kaynaklı cevaplarla eşleştirir; eşleşme yoksa bilmediğini söyler. Çevrim dışı modda üretken yapay zekâ kullanılmaz ve internetsiz çalışır. watsonx bağlıyken en ilgili kayıtlar IBM watsonx Granite'e bağlam olarak verilir ve cevap yalnızca bunlardan, kaynak kimliğiyle yazılır.</li>
+        <li><b>AI tahmini (watsonx, isteğe bağlı):</b> “Modelini tanı (watsonx)” marka ve model tahmin eder; yanlış olabilir, doğrulaman gerekir. Model veri setinde eşleşirse etki model bazlı, değilse cihaz türünün genel aralığıyla gösterilir.</li>
         <li><b>Tahmin:</b> Planım'daki “Tahmini çevresel yarar”. Telefon, tablet ve dizüstü için üretici raporlarından türetilmiş aralık; ikame oranı (%30–60) bir varsayımdır. Diğer cihazlarda ve geri dönüşümde yalnızca nitel ifade.</li>
         <li><b>Simülasyon ve konsept:</b> İyilik Cüzdanı bir demo hesabıdır; QR onayı simüledir, bağış fonu örnektir ve puan paraya dönüşmez.</li>
         <li><b>Örnek veri:</b> Topluluklar sayfasındaki okul panosu.</li>
-        <li><b>Yok:</b> harita, nokta listesi, gerçek hesap, sunucu, ortaklık.</li>
+        <li><b>Yok:</b> harita, nokta listesi, gerçek hesap, uzak sunucu ya da veritabanı, ortaklık. watsonx için yalnızca senin bilgisayarında çalışan yerel bir aracı (proxy) kullanılır.</li>
       </ul></section>
     <section id="kaynaklar"><h2>Kaynaklar</h2>
       <div class="table-wrap"><table class="src-table"><thead><tr><th>Konu</th><th>Kaynak</th><th>Nerede kullanılıyor</th></tr></thead>
       <tbody>${Object.entries(SOURCES).map(([id, s]) => `<tr data-src="${id}"><td>${esc(s.topic)}</td><td>${ext(s.url, esc(s.name))}</td><td>${esc(USED_IN[id] || "")}</td></tr>`).join("")}</tbody></table></div>
       <p class="fine">Son kontrol: ${CHECKED}. Haber ve şirket sayfaları örnek kanal için kullanılır; resmî kurallar yönetmelikten gelir.</p></section>
-    <section><h2>Gizlilik</h2><p>Uyandır'da gerçek bir hesap ya da kayıt yoktur. İyilik Cüzdanı puanları yalnızca bu tarayıcıda saklanır. Soru-cevap asistanı sorularını dışarı göndermez.${PRIVACY_VERIFIED ? " Kamera görüntüsü ve yüklediğin fotoğraf yalnızca tarayıcında işlenir; hiçbir sunucuya gönderilmez." : ""}</p></section>`;
+    <section id="gizlilik"><h2>Gizlilik</h2><p>Uyandır'da gerçek bir hesap ya da kayıt yoktur. İyilik Cüzdanı puanları yalnızca bu tarayıcıda saklanır.</p>
+      <p><b>Yerel (çevrim dışı) mod:</b> ${PRIVACY_VERIFIED ? "kamera görüntüsü ve yüklediğin fotoğraf yalnızca tarayıcında işlenir, hiçbir yere gönderilmez. " : ""}Soru-cevap asistanı sorularını dışarı göndermez.</p>
+      <p><b>watsonx bağlıyken:</b> fotoğraf yalnızca “Modelini tanı (watsonx)” düğmesine basıp “Fotoğraf model tahmini için IBM watsonx'e gönderilecek. Devam?” sorusunu onaylarsan gönderilir. Gönderilen, görüntünün ortasından kırpılmış tek bir karedir; bilgisayarındaki yerel aracı (proxy) üzerinden IBM watsonx.ai'ye gider. “Uyandır'a sor”a yazdığın soru ve ilgili Uyandır kayıtları da cevap üretmek için aynı yolla IBM watsonx.ai'ye gönderilir. Üst çubuktaki gösterge hangi modda olduğunu söyler: “watsonx bağlı” ya da “Çevrim dışı mod”.</p></section>`;
   if (anchor) setTimeout(() => document.getElementById(anchor)?.scrollIntoView(), 0);
 }

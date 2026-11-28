@@ -1,6 +1,8 @@
 # Sırlar ve yerel ayarlar
 .env
 .env.*
+.env.local
+!.env.example
 *.key
 secrets*
 # Araç çıktıları

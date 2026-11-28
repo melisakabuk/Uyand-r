@@ -5,6 +5,7 @@ import { buildIndex, search, normalizeTR } from "./search.js";
 import { decide, worksOptions, WIPED_OPTIONS, availablePaths, wipeHref } from "./decide.js";
 import { setQuiet, go } from "./router.js";
 import { markDelivered, undoDelivered, impactBox, deliverButton } from "./cuzdan.js";
+import { onWx, wxOnline, identifyModel, renderModelResult, confirmSend, modelInfoLine, modelById, MODEL_INDEX, SEND_NOTE } from "./watsonx.js";
 let justDone = null;
 
 const INDEX = buildIndex(CATALOG);
@@ -237,6 +238,45 @@ export function onReviewChange() { if (document.body.dataset.route === "karar") 
 
 // ---------- Planım ----------
 export function enterPlan() { renderPlan(true); }
+onWx(() => { if (document.body.dataset.route === "plan") renderPlan(false); });
+
+// ---------- Plan satırı: watsonx model tahmini ----------
+let wxTarget = null, wxInput = null;
+function wxFile() {
+  if (wxInput) return wxInput;
+  wxInput = document.createElement("input");
+  Object.assign(wxInput, { type: "file", accept: "image/*", id: "wx-file", hidden: true });
+  wxInput.setAttribute("capture", "environment");
+  document.body.appendChild(wxInput);
+  wxInput.onchange = async () => {
+    const f = wxInput.files[0]; wxInput.value = "";
+    const it = wxTarget && getItem(wxTarget);
+    if (!f || !it) return;
+    const box = $(`#wx-r-${it.uid}`);
+    if (!box) return;
+    const img = new Image(); img.src = URL.createObjectURL(f);
+    try { await img.decode(); } catch { box.innerHTML = "<div>Bu fotoğraf açılamadı.</div>"; return; }
+    if (!(await confirmSend(box))) return;
+    box.innerHTML = "<div>watsonx'e gönderildi, model tahmin ediliyor…</div>";
+    try {
+      const res = await identifyModel(img);
+      renderModelResult(box, res, { typeHint: it.type, onApply: (info) => { it.model = info; renderPlan(false); } });
+    } catch (e) { box.innerHTML = `<div>watsonx'e ulaşılamadı (${esc(e.message || "hata")}). Cihaz türünün genel aralığı kullanılır.</div>`; }
+  };
+  return wxInput;
+}
+function modelRow(it, path) {
+  const e = it.model && it.model.entryId ? modelById(it.model.entryId) : null;
+  const opts = MODEL_INDEX.filter((m) => !m.type || m.type === it.type);
+  if (!it.model && !wxOnline()) return "";
+  return `<div class="pr-model">
+    ${it.model ? `<p class="pm-h">Model: <b>${esc(it.model.label)}</b> <span class="wx-tag">AI tahmini; doğrula</span></p>${e ? modelInfoLine(e, path) : `<p class="fine">Model veritabanında yok; cihaz türünün genel aralığı kullanılır.</p>`}
+      ${opts.length ? `<details class="wx-fix"><summary>Model bu değil</summary><label class="sr" for="msel-${it.uid}">Doğru modeli seç</label>
+        <select id="msel-${it.uid}" data-msel="${it.uid}"><option value="">Listede yok (tür aralığını kullan)</option>${opts.map((m) => `<option value="${esc(m.id)}" ${e && e.id === m.id ? "selected" : ""}>${esc(m.name)}</option>`).join("")}</select></details>` : ""}` : ""}
+    ${wxOnline() ? `<button type="button" class="linkbtn wx-btn" data-wx="${it.uid}">${icon("i-sparkle")}Modelini tanı (watsonx)</button><span class="fine wx-send">${esc(SEND_NOTE)}</span>` : ""}
+    <div class="ai-result" id="wx-r-${it.uid}" aria-live="polite"></div>
+  </div>`;
+}
 function renderPlan(animate) {
   const page = $("#plan-page");
   const items = planItems();
@@ -265,6 +305,7 @@ function renderPlan(animate) {
           <span class="pr-actions"><a href="#/karar" data-edit="${it.uid}">Değiştir</a>
             <button class="rm" data-rm="${it.uid}" aria-label="${d.name} plandan kaldır">${icon("i-x")}</button></span>
         </div>
+        ${modelRow(it, plan.path)}
         <ol class="steps">${plan.steps.map((s) => `<li class="st-${s.kind}">${s.kind === "wipe" ? icon("i-shield") : s.kind === "warn" ? icon("i-ban") : ""}<span>${s.text}</span>${s.link ? `<a href="${s.link.href}">${s.link.label}${icon("i-arrow-right")}</a>` : ""}</li>`).join("")}</ol>
         ${it.delivered && it.delivered.path === plan.path ? impactBox(it, d, justDone === it.uid) : deliverButton(it)}
       </li>`).join("")}
@@ -288,6 +329,13 @@ function renderPlan(animate) {
   page.querySelectorAll("[data-undo]").forEach((b) => (b.onclick = () => {
     const it = getItem(b.dataset.undo); if (!it) return;
     undoDelivered(it); renderPlan(false); page.querySelector(`[data-done="${it.uid}"]`)?.focus();
+  }));
+  page.querySelectorAll("[data-wx]").forEach((b) => (b.onclick = () => { wxTarget = b.dataset.wx; wxFile().click(); }));
+  page.querySelectorAll("[data-msel]").forEach((s) => (s.onchange = () => {
+    const it = getItem(s.dataset.msel); if (!it) return;
+    const e = s.value ? modelById(s.value) : null;
+    it.model = e ? { entryId: e.id, label: e.name, ai: it.model && it.model.ai, corrected: true } : null;
+    renderPlan(false);
   }));
   page.querySelectorAll("[data-rm]").forEach((b) => (b.onclick = () => { removeItem(b.dataset.rm); renderPlan(false); $("#plan-h1")?.focus(); }));
 }

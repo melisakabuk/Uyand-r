@@ -4,6 +4,7 @@
 // A1 CV düzeltmeleri (letterbox, "none" sınıfı, Model 2 hazır olana dek bekleme, önbellek) davranışı korunarak taşındı.
 import { $, icon, esc, toast, DEBUG, REDUCED, store, newItem, addItem, removeItem, getItem, emit, hooks } from "./core.js";
 import { COCO_MAP, DEVICES, MANUAL_TYPES } from "./data.js";
+import { onWx, wxOnline, identifyModel, renderModelResult, confirmSend, SEND_NOTE } from "./watsonx.js";
 
 let AI = null;                     // ai.js modülü (dinamik)
 const clipReady = () => !!(AI && AI.clipReady());
@@ -464,7 +465,7 @@ function currentList() {
     const keep = n - (state.removed[type] || 0);
     for (let i = 0; i < keep; i++) list.push({ type, source: "camera", key: `c-${type}-${i}` });
   }
-  state.manual.forEach((m, idx) => list.push({ type: m.type, source: m.source, idx, key: `m-${m.id}` }));
+  state.manual.forEach((m, idx) => list.push({ type: m.type, source: m.source, idx, key: `m-${m.id}`, model: m.model || null }));
   return list;
 }
 export function scanCount() { return currentList().length; }
@@ -480,8 +481,8 @@ function renderFound() {
     keys.add(item.key);
     const li = document.createElement("li");
     if (!state.prevKeys.has(item.key)) li.classList.add("new");
-    const src = item.source === "camera" ? "Yapay zekâ buldu" : item.source === "clip" ? "Yapay zekâ tanıdı" : "Elle eklendi";
-    li.innerHTML = `${icon(d.icon)}<span class="nm">${d.name}</span><span class="src">${src}</span>
+    const src = item.source === "camera" ? "Yapay zekâ buldu" : item.source === "clip" ? "Yapay zekâ tanıdı" : item.source === "watsonx" ? "watsonx tahmini" : "Elle eklendi";
+    li.innerHTML = `${icon(d.icon)}<span class="nm">${d.name}${item.model ? ` <small class="mdl">${esc(item.model.label)}</small>` : ""}</span><span class="src">${src}</span>
       <button class="rm" aria-label="${d.name} listeden kaldır">${icon("i-x")}</button>`;
     li.querySelector(".rm").onclick = () => {
       if (item.source === "camera") state.removed[item.type] = (state.removed[item.type] || 0) + 1;
@@ -507,8 +508,8 @@ function renderFound() {
   $("#stage-hint").textContent = hint;
 }
 let manualId = 0;
-export function addManual(type, source = "manual") {
-  state.manual.push({ type, source, id: ++manualId });
+export function addManual(type, source = "manual", model = null) {
+  state.manual.push({ type, source, id: ++manualId, model });
   renderFound();
 }
 function renderManualChips() {
@@ -524,6 +525,7 @@ export function resetScan() {
   state.prevKeys = new Set();
   scanMap.clear();
   if ($("#ai-result")) $("#ai-result").innerHTML = "";
+  if ($("#wx-result")) $("#wx-result").innerHTML = "";
   const c = $("#overlay"); if (c) c.getContext("2d").clearRect(0, 0, c.width, c.height);
   renderFound();
 }
@@ -570,6 +572,27 @@ async function identify() {
   $("#btn-finish-scan").focus();                              // T-02: Enter ana butona gitsin
 }
 
+// ---------- watsonx: marka/model tahmini (yalnızca düğmeye basınca gönderilir) ----------
+async function wxIdentify() {
+  const box = $("#wx-result"), btn = $("#btn-wx-identify");
+  if (!state.source) { box.innerHTML = `<div>Önce kamerayı aç ya da bir fotoğraf yükle.</div>`; return; }
+  btn.disabled = true;
+  if (!(await confirmSend(box))) { btn.disabled = false; btn.focus(); return; }
+  box.innerHTML = `<div>watsonx'e gönderildi, model tahmin ediliyor…</div>`;
+  try {
+    const res = await identifyModel(state.source);
+    renderModelResult(box, res, { onApply: (info, type) => {
+      addManual(type, "watsonx", info);
+      toast(`${DEVICES[type].name} eklendi (${info.label})`, DEVICES[type].icon);
+      box.innerHTML = ""; $("#btn-finish-scan").focus();
+    } });
+  } catch (e) {
+    console.warn("watsonx", e);
+    box.innerHTML = `<div>watsonx'e ulaşılamadı (${esc(e.message || "hata")}). Yerel tanıma ve elle ekleme çalışmaya devam eder.</div>`;
+  }
+  btn.disabled = false;
+}
+
 // ---------- Sepete aktarım (tarama partisi → Karar) ----------
 const scanMap = new Map();    // tarama anahtarı → sepet uid (geri dönüşte cevaplar korunur, T-06)
 function snapshot() {
@@ -595,7 +618,7 @@ export function scanToBasket() {
   const uids = [];
   for (const l of list) {
     let it = scanMap.has(l.key) && getItem(scanMap.get(l.key));
-    if (!it) { it = addItem(newItem(l.type, l.source, { scanKey: l.key })); scanMap.set(l.key, it.uid); }
+    if (!it) { it = addItem(newItem(l.type, l.source, { scanKey: l.key, model: l.model || null })); scanMap.set(l.key, it.uid); }
     uids.push(it.uid);
   }
   store.review = uids;
@@ -623,6 +646,9 @@ function bindOnce() {
   if (bound) return; bound = true;
   renderManualChips();
   $("#btn-identify").onclick = identify;
+  $("#btn-wx-identify").onclick = wxIdentify;
+  $("#wx-send-note").textContent = SEND_NOTE;
+  onWx(() => { const on = wxOnline(); $("#btn-wx-identify").hidden = !on; $("#wx-send-note").hidden = !on; });
   $("#btn-src-cam").onclick = () => startCamera();
   $("#btn-finish-scan").onclick = () => { if (scanCount()) { scanToBasket(); location.hash = "#/karar"; } };
   $("#xray-toggle").onclick = (e) => {

@@ -71,6 +71,7 @@
     <a href="#/hakkinda" data-nav="about">Hakkında</a>
   </nav>
   <div class="top-actions">
+    <span class="wx-pill" id="wx-pill" data-mode="checking" role="status"><span class="dot" aria-hidden="true"></span>watsonx kontrol ediliyor</span>
     <button class="btn-text" id="btn-text" aria-pressed="false"><span aria-hidden="true">Aa</span><span class="lbl">Yazıyı büyüt</span></button>
     <a class="plan-link" id="plan-link" href="#/plan" data-nav="plan" hidden><svg class="ic" aria-hidden="true"><use href="#i-list"/></svg>Planım <b id="plan-count">0</b></a>
   </div>
@@ -178,6 +179,9 @@
           <div class="ai-head"><svg class="ic" aria-hidden="true"><use href="#i-sparkle"/></svg>Kameranın tanımadığı bir şey mi var?</div>
           <button class="btn secondary wide" id="btn-identify"><svg class="ic" aria-hidden="true"><use href="#i-scan"/></svg>Ortadaki nesneyi tanı</button>
           <div class="ai-result" id="ai-result" aria-live="polite"></div>
+          <button class="btn secondary wide wx-btn" id="btn-wx-identify" hidden><svg class="ic" aria-hidden="true"><use href="#i-sparkle"/></svg>Modelini tanı (watsonx)</button>
+          <p class="fine wx-send" id="wx-send-note" hidden></p>
+          <div class="ai-result" id="wx-result" aria-live="polite"></div>
           <details class="manual">
             <summary>Elle ekle</summary>
             <div class="chips" id="manual-chips"></div>

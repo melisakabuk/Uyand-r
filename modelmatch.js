@@ -1,0 +1,76 @@
+// Uyandır — watsonx model tahmini ↔ MODEL_DB eşleştirme ve model bazlı etki (D-018). DOM'suz; Node ile test edilir.
+// MODEL_DB (models_db.js) Karbon ve İklim Uzmanı'nındır; şeması bu modülün yazıldığı anda bilinmiyordu. Bu yüzden
+// alan adları hoşgörülü okunur (entryInfo). Eşleşme bilerek tutucudur: yalnızca tam (normalize) alias eşitliği.
+// "iPhone 11 Pro" tahmini, DB'de yalnızca "iPhone 11" varsa EŞLEŞMEZ; kullanıcı "Model bu değil" ile seçer.
+import { normalizeTR } from "./search.js";
+import { IMPACT_META, SOURCES } from "./data.js";
+
+const norm = (s) => normalizeTR(String(s ?? "")).replace(/[^a-z0-9]+/g, " ").trim();
+const compact = (s) => norm(s).replace(/ /g, "");
+const first = (...v) => v.find((x) => x !== undefined && x !== null && x !== "");
+const num = (v) => (typeof v === "number" ? v : typeof v === "string" && v.trim() ? Number(v.replace(",", ".")) : NaN);
+
+export function entryInfo(e) {
+  const name = first(e.name, e.label, [e.brand, e.model].filter(Boolean).join(" ")) || String(e.id);
+  const kg = num(first(e.production_kg, e.prod_kg, e.manufacturing_kg, e.production_kgco2e, e.kg_co2e_production,
+    e.production && e.production.kg, e.kg));
+  const range = Array.isArray(e.reuse) && e.reuse.length === 2 ? e.reuse.map(Number) : null;
+  const src = [].concat(first(e.src, e.sources, e.source_ids, e.source_id) || []);
+  return {
+    id: String(first(e.id, name)), name, brand: e.brand || "", model: e.model || "", year: first(e.year, e.release_year) || null,
+    type: first(e.type, e.device_type, e.category) || null,
+    kg: Number.isFinite(kg) ? kg : null, range,
+    srcLabel: first(e.source_label, e.src_label, e.source_name, e.sourceLabel, src[0] && SOURCES[src[0]] && SOURCES[src[0]].short,
+      e.brand && `${e.brand} ürün çevre raporu${src[0] ? `, ${src[0]}` : ""}`) || null, src,
+    url: first(e.source_url, e.url) || null,
+    aliases: [].concat(e.aliases || []),
+  };
+}
+
+// db: MODEL_DB dizisi → arama dizini
+export function buildModelIndex(db) {
+  return (db || []).map((e) => {
+    const inf = entryInfo(e);
+    const keys = new Set([inf.name, inf.model, [inf.brand, inf.model].join(" "), ...inf.aliases].filter(Boolean).map(compact).filter((k) => k.length >= 3));
+    return { ...inf, _keys: keys };
+  });
+}
+
+// guess: { brand, model } (watsonx çıktısı). Dönüş: dizin kaydı ya da null.
+export function matchModel(index, guess) {
+  if (!guess || !guess.model) return null;
+  const b = compact(guess.brand), m = compact(guess.model);
+  const qs = new Set([m, b + m, m.startsWith(b) ? m : null].filter((x) => x && x.length >= 3));
+  if (b && m.startsWith(b)) qs.add(m.slice(b.length));
+  for (const it of index) for (const q of qs) if (it._keys.has(q)) return it;
+  return null;
+}
+
+// Metinde (soru) geçen modeller — RAG bağlamı için. Sözcük sınırında, en uzun alias.
+export function modelsInText(index, text, max = 2) {
+  const t = ` ${norm(text)} `, out = [];
+  for (const it of index) {
+    const hit = [...it._keys].some((k) => k.length >= 4 && [it.name, it.model, ...it.aliases].some((a) => compact(a) === k && t.includes(` ${norm(a)} `)));
+    if (hit) out.push(it);
+    if (out.length >= max) break;
+  }
+  return out;
+}
+
+const fmt = (x) => (Math.round(x * 10) / 10).toLocaleString("tr-TR");
+const U = () => IMPACT_META.unit.replace("CO2", "CO₂");
+// Model bazlı etki: yalnızca ver/sat (reuse) yolunda (onarım nitel kalır, BK v4 K-01).
+// İki değer AYRI verilir (yeşil aklamayı önlemek için): (1) modelin üretim ayak izi (üretici beyanı),
+// (2) yeniden kullanımla tahmini kaçınılan = benzer yeni bir cihazın üretimi × ikame %30–60 (VARSAYIM).
+// Kaçınılan değer tanınan modelin üretim değeri esas alınarak hesaplanır; bu açıkça yazılır.
+export function modelImpact(it, path) {
+  if (!it || path !== "reuse") return null;
+  let range = it.range, derived = false;
+  if (!range && it.kg != null) { range = IMPACT_META.substitution.map((s) => Math.round(it.kg * s)); derived = true; }
+  if (!range) return null;
+  const sub = IMPACT_META.substitution.map((s) => Math.round(s * 100));
+  const footprint = it.kg != null ? `Bu modelin üretim ayak izi: ${fmt(it.kg)} ${U()} (üretici beyanı${it.srcLabel ? `, ${it.srcLabel}` : ""})` : null;
+  const avoidedNote = `benzer yeni bir cihazın üretimi yerine; yeni cihaz alımının kısmen önlendiği varsayımı %${sub[0]}–${sub[1]}${derived ? `; ${it.name} üretim değeri esas alındı` : ""}`;
+  const avoided = `Yeniden kullanımla tahmini kaçınılan: ${range[0]}–${range[1]} ${U()} (${avoidedNote})`;
+  return { range, kg: it.kg, footprint, avoided, avoidedNote, src: it.src, url: it.url, srcLabel: it.srcLabel };
+}

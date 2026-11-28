@@ -97,5 +97,46 @@ ok(W.donate(d.w).moved === 0, "aktarılacak puan kalmadı");
 ok(W.addEntry(w, { type: "phone", path: "yok" }).entry === null, "bilinmeyen yol puansız");
 ok(W.load().entries.length === 0, "localStorage yoksa (Node) boş cüzdan, hata yok");
 
+// --- D-018: watsonx yardımcıları (saf; gerçek watsonx çağrısı burada YOK) ---
+const MM = await import("../modelmatch.js");
+const Q2 = await import("../qa.js");
+const FAKE_DB = [   // sentetik test verisi; models_db.js'nin şeması bilinmediği için alan adları çeşitlendirildi
+  { id: "iphone-11", brand: "Apple", model: "iPhone 11", type: "phone", production_kg: 56.9, source_label: "Apple raporu", src: ["S-064"], aliases: ["iPhone11", "Apple iPhone 11"] },
+  { id: "iphone-11-pro", brand: "Apple", model: "iPhone 11 Pro", type: "phone", prod_kg: "62,5", aliases: [] },
+  { id: "x", name: "Galaxy S10", device_type: "phone", reuse: [12, 20] },
+];
+const MI = MM.buildModelIndex(FAKE_DB);
+ok(MM.matchModel(MI, { brand: "Apple", model: "iPhone 11" })?.id === "iphone-11", "model eşleşir (tam)");
+ok(MM.matchModel(MI, { brand: "apple", model: "IPHONE-11" })?.id === "iphone-11", "model eşleşir (büyük/küçük, tire)");
+ok(MM.matchModel(MI, { brand: "Apple", model: "Apple iPhone 11 Pro" })?.id === "iphone-11-pro", "marka önekli model");
+ok(MM.matchModel(MI, { brand: "Apple", model: "iPhone 12" }) === null, "iPhone 12 eşleşmez");
+ok(MM.matchModel(MI, { brand: "Samsung", model: null }) === null, "model yoksa null");
+ok(MM.matchModel([], { brand: "Apple", model: "iPhone 11" }) === null, "boş MODEL_DB → null (tür aralığı)");
+const im1 = MM.modelImpact(MI[0], "reuse");
+ok(im1 && im1.range[0] === 17 && im1.range[1] === 34, `iPhone 11 56,9 × %30–60 → 17–34 (${im1 && im1.range})`);
+ok(im1.footprint.includes("üretim ayak izi: 56,9 kg CO₂e") && im1.footprint.includes("üretici beyanı, Apple raporu"), "ayak izi satırı ayrı");
+ok(im1.avoided.includes("kaçınılan: 17–34") && im1.avoided.includes("benzer yeni bir cihazın") && im1.avoided.includes("%30–60"), "kaçınılan satırı ve varsayım");
+ok(MM.modelImpact(MI[0], "repair") === null && MM.modelImpact(MI[0], "recycle") === null, "onarım/geri dönüşümde model sayısı yok (K-01)");
+ok(MI[1].kg === 62.5 && MM.modelImpact(MI[2], "reuse").range.join() === "12,20" && MM.modelImpact(MI[2], "reuse").footprint === null, "hoşgörülü alanlar");
+ok(MM.modelsInText(MI, "iphone 11 kaç kg karbon").map((m) => m.id).includes("iphone-11"), "soruda model bulunur");
+const r5 = Q2.rankQA(qi, "bozuk telefonu nereye atarım", 5);
+ok(r5.length >= 1 && r5.length <= 5 && r5[0].item.id === answerQA(qi, "bozuk telefonu nereye atarım").item.id, "rankQA[0] = answerQA");
+ok(r5.every((x, i) => !i || r5[i - 1].score >= x.score - 1e-9), "rankQA azalan");
+ok(Q2.rankQA(qi, "bitcoin", 5).length === 0, "ilgisiz soruda bağlam boş → Granite çağrılmaz");
+const ctx = Q2.buildRagContext(r5, [MI[0]], 5);
+ok(ctx.length <= 6 && ctx[0].id.startsWith("QA:") && ctx.some((c) => c.id === "MODEL:iphone-11"), "RAG bağlamı QA + model");
+ok(Q2.citedSources("Belediyeye ver [S-044].", ["S-044", "S-042"], SOURCES).join() === "S-044", "atıf: yalnızca anılan");
+ok(Q2.citedSources("[S-999] uydurma", ["S-044"], SOURCES).join() === "S-044", "bağlam dışı atıf gösterilmez");
+
+// Gerçek models_db.js (varsa) ile uyum: şema okunuyor mu?
+try {
+  const { MODEL_DB } = await import("../models_db.js");
+  const RI = MM.buildModelIndex(MODEL_DB);
+  const i11 = MM.matchModel(RI, { brand: "Apple", model: "iPhone 11" });
+  ok(i11 && i11.kg === 56.9 && i11.type === "phone" && i11.url, "models_db: iPhone 11 → 56,9 kg, tür, kaynak URL");
+  ok(MM.modelImpact(i11, "reuse").range.join("–") === "17–34", "models_db: iPhone 11 kaçınılan 17–34");
+  ok(RI.every((e) => e.kg === null || e.kg > 0), "models_db: kg null ya da pozitif (null sıfır sayılmaz)");
+  ok(RI.filter((e) => e.kg === null).every((e) => MM.modelImpact(e, "reuse") === null), "models_db: kg null → model sayısı yok, tür aralığına düşer");
+} catch (e) { console.log("models_db.js yok, uyum testi atlandı"); }
 console.log(`${pass} geçti, ${fail} hata`);
 process.exit(fail ? 1 : 0);

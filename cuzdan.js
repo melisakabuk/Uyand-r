@@ -2,6 +2,8 @@
 import { $, icon, esc, ext, toast, REDUCED } from "./core.js";
 import { BY_ID, PATHS, POINTS, SOURCES, impactFor, IMPACT_META } from "./data.js";
 import * as W from "./wallet.js";
+import { modelById } from "./watsonx.js";
+import { modelImpact } from "./modelmatch.js";
 
 const unit = () => IMPACT_META.unit.replace("CO2", "CO₂");
 const pathName = (path, d) => (path === "reuse" && d && !d.hasData ? PATHS.reuse.titleNoData : PATHS[path].title);
@@ -21,12 +23,20 @@ function entryStatus(id) { const e = W.load().entries.find((x) => x.id === id); 
 
 export function impactBox(it, d, just) {
   const path = it.delivered.path, im = impactFor(it.type, path);
+  const mim = it.model && it.model.entryId ? modelImpact(modelById(it.model.entryId), path) : null;
   const st = entryStatus(it.delivered.walletId);
   const burst = just && !REDUCED ? `<svg class="burst" viewBox="0 0 120 60" aria-hidden="true">${[...Array(9)].map((_, i) => {
     const a = Math.PI * (0.08 + i * 0.105), x2 = 60 + Math.cos(a) * 54, y2 = 58 - Math.sin(a) * 54;
     return `<line x1="${60 + Math.cos(a) * 22}" y1="${58 - Math.sin(a) * 22}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" style="--d:${i * 40}ms"/>`;
   }).join("")}<path d="M38 58a22 22 0 0 1 44 0"/></svg>` : "";
-  const body = im.kind === "numeric"
+  const srcLinks = (ids) => ids.filter((s) => SOURCES[s]).map((s) => ext(SOURCES[s].url, esc(SOURCES[s].short))).join(" · ");
+  const body = mim
+    ? `${mim.footprint ? `<p class="im-line">${esc(mim.footprint)}</p>` : ""}
+       <p class="im-line">Yeniden kullanımla tahmini kaçınılan:</p>
+       <p class="im-val"><span class="im-tag">Tahmini</span><b>${mim.range[0]}–${mim.range[1]} ${unit()}</b><span class="datatag">${icon("i-info")}Model: ${esc(it.model.label)} · AI tahmini; doğrula</span></p>
+       <p class="im-note">${esc(mim.avoidedNote)}. Kesin değer değildir.</p>
+       <p class="a-src">Kaynak: ${srcLinks(mim.src) || (mim.url ? ext(mim.url, esc(mim.srcLabel || "üretici çevre raporu")) : "model veri seti (models_db.js)")}</p>`
+    : im.kind === "numeric"
     ? `<p class="im-val"><span class="im-tag">Tahmini</span><b>${im.range[0]}–${im.range[1]} ${unit()}</b><span class="datatag">${icon("i-info")}İkame varsayımı: %${IMPACT_META.substitution[0] * 100}–${IMPACT_META.substitution[1] * 100}</span></p>
        <p class="im-note">${esc(im.note)}</p>
        <p class="a-src">Kaynak: üretici çevre raporları · ${im.src.map((s) => ext(SOURCES[s].url, esc(SOURCES[s].short))).join(" · ")}</p>`

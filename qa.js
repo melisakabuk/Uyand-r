@@ -36,9 +36,13 @@ function applyPhrase(words, phrase, weight, best) {
 
 // Dönüş: { item, score } ya da null. Sıralama: puan, sonra liste sırası.
 export function answerQA(index, query) {
+  return rankQA(index, query, 1)[0] || null;
+}
+// RAG bağlamı (D-018): eşiği geçen en iyi k kayıt, puana göre azalan (eşitlikte liste sırası).
+export function rankQA(index, query, k = 5) {
   const words = normalizeTR(query).split(" ").filter((w) => w && !STOP.has(w));
-  if (!words.length) return null;
-  let top = null;
+  if (!words.length) return [];
+  const out = [];
   for (const it of index) {
     if (it._need.length && !it._need.some((ph) => ph.every((kw) => words.some((qw) => wordScore(qw, kw, 1) > 0)))) continue;
     const best = words.map(() => 0);
@@ -46,7 +50,26 @@ export function answerQA(index, query) {
     for (const [ph, w] of it._k) if (applyPhrase(words, ph, w, best) && w > 1) strong = true;
     if (!strong) continue;                           // yalnızca bağlam sözcüğüyle cevap verilmez
     const score = best.reduce((a, b) => a + b, 0);
-    if (score >= QA_THRESHOLD && (!top || score > top.score + 1e-9)) top = { item: it, score };
+    if (score >= QA_THRESHOLD) out.push({ item: it, score });
   }
-  return top;
+  return out.sort((a, b) => (Math.abs(b.score - a.score) > 1e-9 ? b.score - a.score : a.item.order - b.item.order)).slice(0, k);
+}
+
+// RAG bağlamı: QA kayıtları (soru + kaynaklı cevap + kaynak kimlikleri) ve sorudaki modeller (MODEL_DB).
+// Yalnızca bu kayıtlar Granite'e gider; Granite yalnızca bunlardan cevap verir (proxy.py SYSTEM_RAG).
+export function buildRagContext(ranked, models = [], max = 5) {
+  const ctx = ranked.slice(0, max).map(({ item }) => ({
+    id: "QA:" + item.id, text: `Soru: ${item.q}\nCevap: ${item.a}`, sources: [...(item.sources || [])],
+  }));
+  for (const m of models.slice(0, Math.max(1, max - ctx.length))) {      // soruda model geçiyorsa en az biri girer
+    ctx.push({ id: "MODEL:" + m.id, text: `${m.name}${m.type ? ` (${m.type})` : ""}: üretim ayak izi ${m.kg != null ? m.kg + " kg CO2e" : "bilinmiyor"}${m.srcLabel ? ` (${m.srcLabel})` : ""}.`, sources: [...(m.src || [])] });
+  }
+  return ctx;
+}
+
+// Granite yanıtındaki [S-xxx] kimlikleri: yalnızca bağlamda verilen ve bilinen kaynaklar. Hiçbiri yoksa bağlamın kaynakları.
+export function citedSources(answer, allowed, known) {
+  const ok = (id) => allowed.includes(id) && (!known || known[id]);
+  const ids = [...new Set(String(answer).match(/S-\d{3}/g) || [])].filter(ok);
+  return ids.length ? ids : [...new Set(allowed)].filter(ok);
 }

@@ -8,6 +8,7 @@ import * as scan from "./scan.js";
 import { initAskFab, enterAsk } from "./ask.js";
 import { enterWallet } from "./cuzdan.js";
 import { BY_ID } from "./data.js";
+import { initWxPill } from "./watsonx.js";
 
 hooks.addManual = scan.addManual;
 hooks.ensureModels = scan.ensureModels;
@@ -135,5 +136,6 @@ async function devFlags() {
 }
 
 initAskFab();
+initWxPill();
 startRouter();
 devFlags();

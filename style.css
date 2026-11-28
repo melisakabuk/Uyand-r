@@ -565,3 +565,30 @@ body[data-route="tara"] .ask-panel, body[data-route="karar"] .ask-panel, body[da
   .deliver .burst { opacity: .5; }
 }
 @media print { .ask-fab, .ask-panel, .pr-done { display: none !important; } }
+/* ---------- watsonx (D-018) ---------- */
+.wx-pill { display: inline-flex; align-items: center; gap: 6px; font-size: .74rem; font-weight: 650; color: var(--text-2); border: 1px solid var(--line-2); border-radius: var(--r-pill); padding: 3px 10px; white-space: nowrap; }
+.wx-pill .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--bar-muted); }
+.wx-pill[data-mode="live"] { color: var(--text); border-color: var(--wake-25); }
+.wx-pill[data-mode="live"] .dot { background: var(--wake); box-shadow: 0 0 6px var(--wake); }
+.wx-pill[data-mode="mock"] .dot { background: #E8B04B; }
+.wx-send { font-size: .74rem; color: var(--text-3); margin: 0; }
+.wx-res p { margin: 4px 0; }
+.wx-warn { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; font-size: .83rem; }
+.wx-warn .ic, .wx-imp .ic { width: 16px; height: 16px; flex: none; }
+.wx-mock, .msg.a.wx .a-tag b { color: #E8B04B; font-weight: 700; }
+.wx-cond, .wx-db { font-size: .83rem; color: var(--text-2); }
+.wx-imp p { display: flex; gap: 6px; align-items: flex-start; font-size: .83rem; margin: 4px 0; }
+.wx-fix { margin-top: 6px; font-size: .83rem; }
+.wx-fix select { margin-top: 6px; max-width: 100%; min-height: 2.4rem; background: var(--surface-2); color: var(--text); border: 1.5px solid var(--line-control); border-radius: var(--r-sm); padding: 4px 8px; }
+.wx-confirm p { margin: 4px 0; }
+.wx-tag { font-size: .72rem; font-weight: 700; color: var(--wake-ink); background: var(--wake-200); border-radius: 6px; padding: 1px 6px; }
+.pr-model { display: flex; flex-direction: column; gap: 4px; margin: 6px 0 8px; font-size: .86rem; }
+.pr-model .pm-h { margin: 0; }
+.pr-model .wx-btn { align-self: flex-start; display: inline-flex; gap: 6px; align-items: center; }
+.pr-model .wx-btn .ic { width: 16px; height: 16px; }
+.msg.a.wx .a-tag { display: flex; align-items: center; gap: 6px; font-size: .74rem; font-weight: 700; color: var(--wake); margin: 0 0 4px; }
+.msg.a.wx .a-tag .ic { width: 14px; height: 14px; }
+.msg.a.pending { color: var(--text-2); font-style: italic; }
+.found .mdl { color: var(--text-2); font-weight: 500; }
+.im-line { font-size: .83rem; margin: 4px 0 0; }
+@media (max-width: 720px) { .wx-pill { font-size: 0; padding: 6px; } .wx-pill .dot { width: 10px; height: 10px; } }
