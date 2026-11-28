@@ -2,18 +2,22 @@
 <html lang="tr">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Uyandır</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Uyandır · Bu cihazla ne yapayım?</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230B1015'/%3E%3Cpath d='M9.5 14a6.5 6.5 0 0 1 13 0z' fill='%234BE3B0'/%3E%3Cpath d='M4.5 14h23M6.5 14v9a3 3 0 0 0 3 3h13a3 3 0 0 0 3-3v-9M13 20.5h6' fill='none' stroke='%234BE3B0' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="style.css">
+<script>try { if (localStorage.getItem("uyandir-text") === "large") document.documentElement.dataset.text = "large"; } catch (e) {}</script>
 </head>
-<body>
-<!-- İkon seti (Lucide stilinde, elle çizildi) -->
+<body data-route="home">
+<a class="skip" href="#main" id="skip-link">İçeriğe geç</a>
+<!-- İkon seti (Lucide stilinde, elle çizildi). Logo: Görsel Kimlik §2.2 -->
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
   <defs>
-    <symbol id="i-logo" viewBox="0 0 24 24"><path d="M3 18h18M7 18a5 5 0 0 1 10 0M12 7v2M5.6 10.6 7 12M18.4 10.6 17 12"/></symbol>
+    <symbol id="i-logo" viewBox="0 0 32 32"><path d="M9.5 13a6.5 6.5 0 0 1 13 0"/><path d="M16 3.5v2.5M7.2 7.2l1.7 1.7M24.8 7.2l-1.7 1.7"/><path d="M3.5 13h25"/><path d="M5.5 13v11a4 4 0 0 0 4 4h13a4 4 0 0 0 4-4V13"/><path d="M12.5 20.5h7"/></symbol>
     <symbol id="i-phone" viewBox="0 0 24 24"><rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/></symbol>
     <symbol id="i-tablet" viewBox="0 0 24 24"><rect x="4" y="2" width="16" height="20" rx="2"/><path d="M11 18h2"/></symbol>
     <symbol id="i-laptop" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="11" rx="1.5"/><path d="M2 19h20"/></symbol>
+    <symbol id="i-desktop" viewBox="0 0 24 24"><rect x="2" y="4" width="13" height="10" rx="1.5"/><path d="M6 18h5M8.5 14v4"/><rect x="17" y="4" width="5" height="16" rx="1"/><path d="M19.5 8h.01"/></symbol>
     <symbol id="i-monitor" viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="13" rx="2"/><path d="M8 21h8M12 16v5"/></symbol>
     <symbol id="i-keyboard" viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="12" rx="2"/><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M7 14h10"/></symbol>
     <symbol id="i-mouse" viewBox="0 0 24 24"><rect x="6" y="3" width="12" height="18" rx="6"/><path d="M12 7v4"/></symbol>
@@ -23,10 +27,14 @@
     <symbol id="i-headphones" viewBox="0 0 24 24"><path d="M3 18v-6a9 9 0 0 1 18 0v6"/><path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"/></symbol>
     <symbol id="i-battery" viewBox="0 0 24 24"><rect x="2" y="7" width="17" height="10" rx="2"/><path d="M22 11v2M6 11v2M10 11v2"/></symbol>
     <symbol id="i-camera" viewBox="0 0 24 24"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3z"/><circle cx="12" cy="13" r="3"/></symbol>
+    <symbol id="i-camera-off" viewBox="0 0 24 24"><path d="M2 2l20 20M7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h14M9.5 4h5L17 7h3a2 2 0 0 1 2 2v8.5M14.1 14.1A3 3 0 0 1 9.9 9.9"/></symbol>
     <symbol id="i-upload" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12"/></symbol>
     <symbol id="i-scan" viewBox="0 0 24 24"><path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2M7 12h10"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></symbol>
+    <symbol id="i-grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></symbol>
     <symbol id="i-sparkle" viewBox="0 0 24 24"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8zM19 16l.7 2.3L22 19l-2.3.7L19 22l-.7-2.3L16 19l2.3-.7z"/></symbol>
     <symbol id="i-heart" viewBox="0 0 24 24"><path d="M19 14c1.5-1.5 3-3.2 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.8 0-3 .5-4.5 2-1.5-1.5-2.7-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4 3 5.5l7 7z"/></symbol>
+    <symbol id="i-tool" viewBox="0 0 24 24"><path d="M14.7 6.3a4 4 0 0 0 5 5l-9.4 9.4a2.1 2.1 0 0 1-3-3z"/><path d="M14.7 6.3 17 4l3 3-2.3 2.3"/></symbol>
     <symbol id="i-recycle" viewBox="0 0 24 24"><path d="M3 12a9 9 0 0 1 15-6.7L21 8M21 3v5h-5M21 12a9 9 0 0 1-15 6.7L3 16M3 21v-5h5"/></symbol>
     <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></symbol>
     <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></symbol>
@@ -35,145 +43,217 @@
     <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
     <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
     <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></symbol>
+    <symbol id="i-ban" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M4.9 4.9l14.2 14.2"/></symbol>
     <symbol id="i-arrow-right" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
     <symbol id="i-arrow-left" viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6"/></symbol>
+    <symbol id="i-external" viewBox="0 0 24 24"><path d="M15 3h6v6M10 14 21 3M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></symbol>
+    <symbol id="i-swap" viewBox="0 0 24 24"><path d="M16 3l4 4-4 4M20 7H4M8 21l-4-4 4-4M4 17h16"/></symbol>
+    <symbol id="i-building" viewBox="0 0 24 24"><path d="M3 21h18M5 21V7l7-4 7 4v14M9 21v-5h6v5M9 10h.01M15 10h.01"/></symbol>
+    <symbol id="i-return" viewBox="0 0 24 24"><path d="M9 14 4 9l5-5"/><path d="M4 9h11a5 5 0 0 1 0 10h-3"/></symbol>
+    <symbol id="i-box" viewBox="0 0 24 24"><path d="M21 8 12 3 3 8v8l9 5 9-5zM3 8l9 5 9-5M12 13v8"/></symbol>
+    <symbol id="i-home" viewBox="0 0 24 24"><path d="M3 11 12 4l9 7M5 10v10h14V10"/></symbol>
+    <symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 22s7-6.1 7-12a7 7 0 0 0-14 0c0 5.9 7 12 7 12z"/><circle cx="12" cy="10" r="2.5"/></symbol>
+    <symbol id="i-list" viewBox="0 0 24 24"><path d="M9 6h12M9 12h12M9 18h12M4 6h.01M4 12h.01M4 18h.01"/></symbol>
+    <symbol id="i-dots" viewBox="0 0 24 24"><path d="M5 12h.01M12 12h.01M19 12h.01"/></symbol>
+    <symbol id="i-users" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0M16 4.5a3.5 3.5 0 0 1 0 7M18 14a6 6 0 0 1 3.5 6"/></symbol>
   </defs>
 </svg>
 
 <header class="topbar">
-  <div class="brand"><svg class="ic logo"><use href="#i-logo"/></svg>Uyandır</div>
-  <ol class="steps" id="steps" aria-label="Adımlar">
-    <li data-step="scan"><span class="num">1</span>Tara</li>
-    <li class="sep"></li>
-    <li data-step="review"><span class="num">2</span>Karar</li>
-    <li class="sep"></li>
-    <li data-step="result"><span class="num">3</span>Sonuç</li>
-  </ol>
-  <div class="brand-spacer"></div>
+  <a class="brand" href="#/" aria-label="Uyandır, ana sayfa"><svg class="ic logo" aria-hidden="true"><use href="#i-logo"/></svg>Uyandır</a>
+  <nav class="mainnav" aria-label="Ana menü">
+    <a href="#/" data-nav="home">Ne yapayım?</a>
+    <a href="#/nereye" data-nav="where">Nereye götürürüm?</a>
+    <a href="#/veri-sil" data-nav="wipe">Veri silme</a>
+    <a href="#/topluluklar" data-nav="community">Topluluklar</a>
+    <a href="#/hakkinda" data-nav="about">Hakkında</a>
+  </nav>
+  <div class="top-actions">
+    <button class="btn-text" id="btn-text" aria-pressed="false"><span aria-hidden="true">Aa</span><span class="lbl">Yazıyı büyüt</span></button>
+    <a class="plan-link" id="plan-link" href="#/plan" data-nav="plan" hidden><svg class="ic" aria-hidden="true"><use href="#i-list"/></svg>Planım <b id="plan-count">0</b></a>
+  </div>
 </header>
 
-<main>
-  <!-- GİRİŞ -->
-  <section id="screen-home" class="screen active">
-    <div class="home">
-      <div class="home-text">
-        <p class="eyebrow">Çekmecende uyuyan cihazlara ikinci hayat</p>
-        <h1>Çekmeceni<br><em>uyandır.</em></h1>
-        <p class="lead">Kamerayı çekmecene tut. Yapay zekâ cihazları tanısın, içlerini göstersin ve her biri için doğru yolu bulsun.</p>
-        <div class="cta">
-          <button class="btn primary big" id="btn-start"><svg class="ic"><use href="#i-camera"/></svg>Kamerayla tara<svg class="ic"><use href="#i-arrow-right"/></svg></button>
-          <label class="btn link" for="file-input"><svg class="ic"><use href="#i-upload"/></svg>Fotoğraf yükle</label>
-          <input type="file" id="file-input" accept="image/*" hidden>
-        </div>
-        <p class="status" id="model-status"><span class="pulse loading"></span><span class="txt">Yapay zekâ hazırlanıyor…</span></p>
+<main id="main" tabindex="-1">
+  <!-- ANA SAYFA -->
+  <section id="screen-home" class="screen active" aria-labelledby="home-h1">
+    <div class="page home">
+      <p class="eyebrow">Telefon, tablet, bilgisayar, kablo… hepsi için</p>
+      <h1 id="home-h1">Bu cihazla ne yapayım?</h1>
+      <p class="lead">Ver, sat, onart ya da doğru yere bırak. Uyandır önce cihazın yeniden kullanılmasını, sonra güvenli geri dönüşümü önerir ve verini silmeyi unutturmaz. Tarafsız bir rehberdir, satış yapmaz.</p>
+      <div class="entries">
+        <a class="entry-card" href="#/sec" id="entry-pick">
+          <span class="entry-ic" aria-hidden="true"><svg class="ic"><use href="#i-phone"/></svg><svg class="ic"><use href="#i-laptop"/></svg><svg class="ic"><use href="#i-charger"/></svg></span>
+          <span class="entry-title">Cihazını seç</span>
+          <span class="entry-text">Resimlerden seç. Yazmana gerek yok.</span>
+          <span class="entry-go">Listeyi aç<svg class="ic" aria-hidden="true"><use href="#i-arrow-right"/></svg></span>
+        </a>
+        <form class="entry-card" id="home-search" role="search">
+          <span class="entry-ic" aria-hidden="true"><svg class="ic"><use href="#i-search"/></svg></span>
+          <label class="entry-title" for="home-q">Adını yaz</label>
+          <span class="entry-text sr">Cihazın adını yaz</span>
+          <div class="search-row">
+            <input id="home-q" type="search" autocomplete="off" placeholder="Örn. eski telefon, şarj kablosu">
+            <button class="btn secondary" type="submit">Ara</button>
+          </div>
+        </form>
+        <a class="entry-card" href="#/tara" id="entry-scan">
+          <span class="entry-ic" aria-hidden="true"><svg class="ic"><use href="#i-camera"/></svg></span>
+          <span class="entry-title">Kamerayla tara</span>
+          <span class="entry-text">Birden çok cihazın varsa hepsini birlikte tara. Kamera izni ister.</span>
+          <span class="entry-go">Taramayı başlat<svg class="ic" aria-hidden="true"><use href="#i-arrow-right"/></svg></span>
+          <span class="entry-status" id="model-status" aria-live="polite"><span class="pulse idle"></span><span class="txt">Yapay zekâ cihazında, internetsiz çalışır</span></span>
+        </a>
       </div>
-      <div class="drawer" id="drawer" aria-hidden="true">
-        <div class="drawer-box">
-          <div class="dev" style="--d:0"><svg class="ic"><use href="#i-phone"/></svg><span class="z">z</span></div>
-          <div class="dev" style="--d:1"><svg class="ic"><use href="#i-laptop"/></svg><span class="z">z</span></div>
-          <div class="dev" style="--d:2"><svg class="ic"><use href="#i-keyboard"/></svg><span class="z">z</span></div>
-          <div class="dev" style="--d:3"><svg class="ic"><use href="#i-remote"/></svg><span class="z">z</span></div>
-          <div class="dev" style="--d:4"><svg class="ic"><use href="#i-charger"/></svg><span class="z">z</span></div>
-          <div class="dev" style="--d:5"><svg class="ic"><use href="#i-headphones"/></svg><span class="z">z</span></div>
-        </div>
-        <div class="drawer-handle"></div>
+      <ol class="strip" aria-label="Nasıl çalışır">
+        <li><b>1</b>Cihazını söyle</li>
+        <li aria-hidden="true" class="sep"><svg class="ic"><use href="#i-arrow-right"/></svg></li>
+        <li><b>2</b>Bir iki kısa soru</li>
+        <li aria-hidden="true" class="sep"><svg class="ic"><use href="#i-arrow-right"/></svg></li>
+        <li><b>3</b>Ne yapacağın ve nereye</li>
+      </ol>
+      <div class="shortcuts">
+        <p>Sadece verini mi sileceksin? <a href="#/veri-sil">Veri silme rehberi</a></p>
+        <p>Nereye bırakacağını mı arıyorsun? <a href="#/nereye">Nereye götürürüm?</a></p>
+        <p class="trust"><svg class="ic" aria-hidden="true"><use href="#i-info"/></svg>Rehberdeki bilgiler resmî ve kayıtlı kaynaklara dayanır. <a href="#/hakkinda#kaynaklar">Kaynakları gör</a></p>
       </div>
-    </div>
-    <div class="strip">
-      <span><b>1</b> Tara — cihazları tanı</span>
-      <svg class="ic"><use href="#i-arrow-right"/></svg>
-      <span><b>2</b> Karar — iki soru</span>
-      <svg class="ic"><use href="#i-arrow-right"/></svg>
-      <span><b>3</b> İkinci hayat — bağış ya da geri dönüşüm</span>
     </div>
   </section>
 
-  <!-- TARAMA -->
-  <section id="screen-scan" class="screen">
+  <!-- CİHAZINI SEÇ -->
+  <section id="screen-pick" class="screen" aria-labelledby="pick-h1">
+    <div class="page">
+      <a class="back" href="#/" id="pick-back"><svg class="ic" aria-hidden="true"><use href="#i-arrow-left"/></svg><span>Ana sayfa</span></a>
+      <h1 id="pick-h1">Hangi cihaz?</h1>
+      <p class="sub" id="pick-sub">Elindeki cihaza en çok benzeyene dokun.</p>
+      <ul class="tiles" id="tiles"></ul>
+      <p class="after">Listede yok mu? <a class="btn secondary" href="#/ara">Adını yaz<svg class="ic" aria-hidden="true"><use href="#i-arrow-right"/></svg></a></p>
+    </div>
+  </section>
+
+  <!-- ARA -->
+  <section id="screen-search" class="screen" aria-labelledby="search-h1">
+    <div class="page">
+      <a class="back" href="#/"><svg class="ic" aria-hidden="true"><use href="#i-arrow-left"/></svg><span>Ana sayfa</span></a>
+      <h1 id="search-h1"><label for="q">Cihazın adını yaz</label></h1>
+      <form class="search-row big" id="search-form" role="search">
+        <input id="q" type="search" autocomplete="off" placeholder="Örn. eski telefon, şarj kablosu">
+        <button class="btn secondary" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-search"/></svg>Ara</button>
+      </form>
+      <p class="count" id="search-count" aria-live="polite"></p>
+      <div id="search-results"></div>
+    </div>
+  </section>
+
+  <!-- TARA -->
+  <section id="screen-scan" class="screen" aria-labelledby="scan-h1">
     <div class="scan-layout">
       <div class="stage" id="stage">
         <video id="video" playsinline muted></video>
         <canvas id="overlay" aria-hidden="true"></canvas>
-        <div class="hud" id="hud"><span class="pulse"></span><span id="hud-txt">CANLI · Yapay zekâ cihazında çalışıyor</span></div>
-        <button class="xray-toggle" id="xray-toggle" aria-pressed="true"><svg class="ic"><use href="#i-scan"/></svg><span>Röntgen: Açık</span></button>
-        <div class="stage-hint" id="stage-hint">Cihazları kameraya göster</div>
+        <div class="hud" id="hud" hidden><span class="pulse"></span><span id="hud-txt">CANLI · Yapay zekâ cihazında çalışıyor</span></div>
+        <button class="xray-toggle" id="xray-toggle" aria-pressed="true" hidden><svg class="ic" aria-hidden="true"><use href="#i-scan"/></svg><span>Röntgen görünümü: Açık</span></button>
+        <div class="stage-hint" id="stage-hint" hidden>Cihazları kameraya göster</div>
+        <div class="stage-pill" id="stage-pill" hidden></div>
+        <div class="stage-card" id="stage-card" hidden></div>
       </div>
       <aside class="panel">
+        <div class="panel-top">
+          <a class="back" href="#/" id="scan-back"><svg class="ic" aria-hidden="true"><use href="#i-arrow-left"/></svg><span>Geri</span></a>
+          <span class="stepline">Adım 1 / 3 · Tara</span>
+        </div>
         <div class="panel-head">
-          <h2>Uyanan cihazlar</h2>
+          <h1 id="scan-h1">Bulunan cihazlar</h1>
           <span class="counter" id="counter">0</span>
         </div>
         <ul class="found" id="found-list" aria-live="polite"></ul>
-
+        <div class="src-row">
+          <button class="btn secondary sm" id="btn-src-cam" hidden><svg class="ic" aria-hidden="true"><use href="#i-camera"/></svg>Kameraya geç</button>
+          <label class="btn secondary sm" id="lbl-src-photo" for="file-input" hidden><svg class="ic" aria-hidden="true"><use href="#i-upload"/></svg>Fotoğraf yükle</label>
+          <input type="file" id="file-input" accept="image/*" hidden>
+        </div>
         <div class="ai-box">
-          <div class="ai-head"><svg class="ic"><use href="#i-sparkle"/></svg>Kameranın tanımadığı bir şey mi var?</div>
-          <button class="btn secondary wide" id="btn-identify"><svg class="ic"><use href="#i-scan"/></svg>Ortadaki nesneyi tanı</button>
-          <div class="ai-result" id="ai-result"></div>
+          <div class="ai-head"><svg class="ic" aria-hidden="true"><use href="#i-sparkle"/></svg>Kameranın tanımadığı bir şey mi var?</div>
+          <button class="btn secondary wide" id="btn-identify"><svg class="ic" aria-hidden="true"><use href="#i-scan"/></svg>Ortadaki nesneyi tanı</button>
+          <div class="ai-result" id="ai-result" aria-live="polite"></div>
           <details class="manual">
             <summary>Elle ekle</summary>
             <div class="chips" id="manual-chips"></div>
           </details>
         </div>
-
         <div class="how">
           <p><b>2 yapay zekâ modeli</b> cihazında, internetsiz çalışır: biri cihazları bulur, diğeri görüntüyü anlamlandırır.</p>
-          <p>Röntgen, cihazın içindeki malzemeleri gösterir. Rakam yalnızca kaynağı olan değerlerde yazılır.</p>
+          <p>“Röntgen” bir görsel temsildir; cihazın içi görülmez. Kartta yalnızca kaynağı olan değerler rakamla yazılır.</p>
         </div>
-        <button class="btn primary wide" id="btn-finish-scan" disabled>Önce bir cihaz bulalım</button>
+        <div class="panel-foot">
+          <button class="btn primary wide" id="btn-finish-scan" disabled>Önce bir cihaz bulalım</button>
+        </div>
       </aside>
     </div>
   </section>
 
   <!-- KARAR -->
-  <section id="screen-review" class="screen">
-    <div class="wrap">
-      <div class="head-row">
-        <div>
-          <h2 class="title">Her cihaz için iki soru</h2>
-          <p class="sub">Kamera cihazın çalışıp çalışmadığını bilemez. Sen söyle, yolu biz bulalım.</p>
-        </div>
-        <span class="progress" id="progress">0 / 0 hazır</span>
+  <section id="screen-review" class="screen" aria-labelledby="review-h1">
+    <div class="page flow">
+      <div class="flow-top">
+        <a class="back" href="#/" id="review-back"><svg class="ic" aria-hidden="true"><use href="#i-arrow-left"/></svg><span>Geri</span></a>
+        <span class="stepline">Adım 2 / 3 · Sorular</span>
+        <span class="progress" id="progress" aria-live="polite"></span>
       </div>
-      <div class="rows" id="rows"></div>
-      <div class="tags" id="review-tags"></div>
+      <div id="review-body"></div>
       <div class="actions">
-        <button class="btn secondary" id="btn-back-scan"><svg class="ic"><use href="#i-arrow-left"/></svg>Taramaya dön</button>
-        <button class="btn primary" id="btn-to-result" disabled>Sonucu gör</button>
+        <span></span>
+        <button class="btn primary" id="btn-to-plan" disabled>Planımı göster</button>
       </div>
     </div>
   </section>
 
-  <!-- SONUÇ -->
-  <section id="screen-result" class="screen">
-    <div class="wrap">
-      <div class="hero-result">
-        <div class="big" id="res-total">0</div>
-        <div class="hero-text">
-          <h2>cihaz uyandı</h2>
-          <p id="res-split"></p>
-        </div>
-      </div>
-      <div class="kpis">
-        <div class="kpi" id="kpi-donate"></div>
-        <div class="kpi" id="kpi-recycle"></div>
-        <div class="kpi" id="kpi-metal"></div>
-      </div>
-      <div class="board-box">
-        <div class="board-head">
-          <h3><svg class="ic"><use href="#i-school"/></svg>Okul panosu</h3>
-          <span class="datatag"><svg class="ic"><use href="#i-info"/></svg>Örnek veri</span>
-        </div>
-        <ol class="board" id="board"></ol>
-        <div class="board-foot">
-          <p id="board-note"></p>
-          <button class="btn secondary" id="btn-restart">Yeni tarama</button>
-        </div>
-      </div>
-    </div>
+  <!-- PLANIM -->
+  <section id="screen-plan" class="screen" aria-labelledby="plan-h1">
+    <div class="page flow" id="plan-page"></div>
   </section>
+
+  <!-- NEREYE -->
+  <section id="screen-where" class="screen" aria-labelledby="where-h1">
+    <div class="page info" id="where-page"></div>
+  </section>
+
+  <!-- VERİ SİLME -->
+  <section id="screen-wipe" class="screen" aria-labelledby="wipe-h1">
+    <div class="page info" id="wipe-page"></div>
+  </section>
+
+  <!-- TOPLULUKLAR -->
+  <section id="screen-community" class="screen" aria-labelledby="community-h1">
+    <div class="page info" id="community-page"></div>
+  </section>
+
+  <!-- HAKKINDA -->
+  <section id="screen-about" class="screen" aria-labelledby="about-h1">
+    <div class="page info" id="about-page"></div>
+  </section>
+
+  <footer class="foot">
+    <span>Uyandır · hackathon prototipi</span>
+    <a href="#/topluluklar">Topluluklar</a>
+    <a href="#/hakkinda">Hakkında ve kaynaklar</a>
+  </footer>
 </main>
 
-<div class="toast" id="toast"></div>
+<nav class="tabbar" aria-label="Alt menü">
+  <a href="#/" data-nav="home"><svg class="ic" aria-hidden="true"><use href="#i-home"/></svg>Başla</a>
+  <a href="#/nereye" data-nav="where"><svg class="ic" aria-hidden="true"><use href="#i-pin"/></svg>Nereye</a>
+  <a href="#/veri-sil" data-nav="wipe"><svg class="ic" aria-hidden="true"><use href="#i-shield"/></svg>Veri sil</a>
+  <a href="#/plan" data-nav="plan"><svg class="ic" aria-hidden="true"><use href="#i-list"/></svg>Planım<b class="tab-badge" id="tab-count" hidden>0</b></a>
+  <button id="btn-more" aria-expanded="false" aria-controls="more-sheet"><svg class="ic" aria-hidden="true"><use href="#i-dots"/></svg>Daha fazla</button>
+</nav>
+<div class="more-sheet" id="more-sheet" hidden>
+  <a href="#/topluluklar" data-nav="community">Topluluklar</a>
+  <a href="#/hakkinda" data-nav="about">Hakkında ve kaynaklar</a>
+  <button id="btn-text-2" aria-pressed="false">Yazıyı büyüt</button>
+</div>
+
+<div class="toast" id="toast" role="status"></div>
 <script type="module" src="app.js"></script>
 </body>
 </html>
