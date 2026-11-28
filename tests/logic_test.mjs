@@ -78,7 +78,7 @@ for (const q of ["akıllı süpürge", "hava durumu nasıl", "bitcoin", "samsung
 
 // --- Etki (ETKI_DEGERLERI_v1) ---
 ok(impactFor("phone", "reuse").kind === "numeric" && impactFor("phone", "reuse").range.join("-") === "11-34", "telefon reuse 11–34");
-ok(impactFor("laptop", "repair").kind === "numeric" && /parça/.test(impactFor("laptop", "repair").note), "dizüstü onarım: parça notu");
+ok(impactFor("laptop", "repair").kind === "qual" && /erteleyebilir/.test(impactFor("laptop", "repair").text), "dizüstü onarım: nitel (BK v4 K-01)");
 ok(impactFor("phone", "recycle").kind === "qual", "geri dönüşüm nitel");
 ok(impactFor("charger", "reuse").kind === "qual" && impactFor("desktop", "reuse").kind === "qual", "diğer cihazlar nitel");
 ok(Object.values(IMPACT).every((e) => e.src.every((s) => e.mode !== "numeric" || SOURCES[s])), "sayısal etki kaynakları SOURCES'ta");

@@ -225,17 +225,17 @@ export const IMPACT_META = {
   note: "Yeni cihaz üretim emisyonu × ikame oranı; üretici raporları; kesin değer değildir."
 };
 export const IMPACT = {
-  phone:      { reuse: [11, 34], repair: [11, 34], recycle: null, mode: "numeric",
+  phone:      { reuse: [11, 34], repair: null, recycle: null, mode: "numeric",
                 src: ["S-064","S-065","S-066","S-067","S-068"] },
-  tablet:     { reuse: [16, 35], repair: [16, 35], recycle: null, mode: "numeric",
+  tablet:     { reuse: [16, 35], repair: null, recycle: null, mode: "numeric",
                 src: ["S-069","S-070","S-071"] },
-  laptop:     { reuse: [30, 73], repair: [30, 73], recycle: null, mode: "numeric",
+  laptop:     { reuse: [30, 73], repair: null, recycle: null, mode: "numeric",
                 src: ["S-072","S-073","S-074"] },
-  desktop:    { reuse: null, repair: null, recycle: null, mode: "qualitative", src: ["S-077","S-078"] },
+  desktop:    { reuse: null, repair: null, recycle: null, mode: "qualitative", src: [] },
   tv:         { reuse: null, repair: null, recycle: null, mode: "qualitative", src: [] },
   charger:    { reuse: null, repair: null, recycle: null, mode: "qualitative", src: [] },
   cable:      { reuse: null, repair: null, recycle: null, mode: "qualitative", src: [] },
-  headphones: { reuse: null, repair: null, recycle: null, mode: "qualitative", src: ["S-079"] },
+  headphones: { reuse: null, repair: null, recycle: null, mode: "qualitative", src: [] },
   powerbank:  { reuse: null, repair: null, recycle: null, mode: "qualitative", src: [] },
   remote:     { reuse: null, repair: null, recycle: null, mode: "qualitative", src: [] },
   keyboard:   { reuse: null, repair: null, recycle: null, mode: "qualitative", src: [] },
@@ -244,15 +244,16 @@ export const IMPACT = {
 export const IMPACT_TEXT = {
   reuseNote:  "Yeni bir cihazın üretim emisyonuna ve ikinci el cihazın yeni alımı kısmen önlediği varsayımına (%30–60) dayanır. Kesin değer değildir.",
   repairNote: "Yeni cihaz alımı ertelenirse. Yedek parçanın etkisi düşülmemiştir.",
+  repairQual: "Onarım yeni bir cihaz alımını erteleyebilir. Ertelemenin süresi ve parçanın etkisi bilinmediği için sayı vermiyoruz.",
   qualitative:"Bu cihaz için güvenilir bir sayı vermiyoruz. Yeniden kullanmak, yeni bir cihazın üretilmesine gerek bırakmayabilir.",
-  recycle:    "Lisanslı bir geri dönüşüm noktasında cihazdaki malzemeler geri kazanılabilir ve sonraki ürünlerde kullanılabilir. Pil gibi bileşenler kontrollü biçimde ayrıştırılır."
+  recycle:    "Lisanslı bir geri dönüşüm noktasında cihazdaki malzemeler geri kazanılabilir ve sonraki ürünlerde kullanılabilir. Bunun için cihazı kayıt dışı toplayıcıya değil, resmî bir noktaya ver."
 };
 // Arayüz için: cihaz + yol → { kind: "numeric", range, note, src } | { kind: "qual", text }. Geri dönüşüm her zaman nitel.
 export function impactFor(type, path) {
   const e = IMPACT[type];
   const r = e && e.mode === "numeric" && (path === "reuse" || path === "repair") ? e[path] : null;
   if (r) return { kind: "numeric", range: r, unit: IMPACT_META.unit, note: path === "repair" ? IMPACT_TEXT.repairNote : IMPACT_TEXT.reuseNote, src: e.src };
-  return { kind: "qual", text: path === "recycle" ? IMPACT_TEXT.recycle : IMPACT_TEXT.qualitative };
+  return { kind: "qual", text: path === "recycle" ? IMPACT_TEXT.recycle : path === "repair" ? IMPACT_TEXT.repairQual : IMPACT_TEXT.qualitative };
 }
 
 // ---------- İyilik Cüzdanı puan kuralları (D-017) ----------
@@ -292,12 +293,12 @@ export const QA = [
     sources: ["S-044"], srcNote: "Md. 11", link: { href: "#/nereye?yol=geri", label: "Resmî kanallar" } },
   { id: "yonetmelik", q: "Yönetmelik ne diyor?",
     keys: ["yonetmelik", "kanun", "yasa", "mevzuat", "resmi gazete", "hukuk", "yasal", "zorunlu"], also: [],
-    a: "Elektronik atık yönetmeliğine (Resmî Gazete, 26.12.2022) göre: belediyeler sabit ve mobil atık getirme merkezi kurar (Md. 8); yeni cihaz alırken satıcı aynı türden eskisini ücretsiz geri almakla yükümlüdür (Md. 10); elektronik atık kayıt dışı toplayıcılara verilmemelidir (Md. 11). Yönetmelik yeniden kullanıma hazırlamayı da öncelikli sayar. Bu bilgi amaçlıdır; hukuki yorum değildir.",
+    a: "Elektronik atık yönetmeliğine (Resmî Gazete, 26.12.2022) göre: belediyeler sabit ve mobil atık getirme merkezi kurar (Md. 8); yeni cihaz alırken satıcı aynı türden eskisini ücretsiz geri almakla yükümlüdür (Md. 10); elektronik atık kayıt dışı toplayıcılara verilmemelidir (Md. 11). Bu bilgi amaçlıdır; hukuki yorum değildir.",
     sources: ["S-044"], link: { href: "#/hakkinda#kaynaklar", label: "Kaynakları gör" } },
   { id: "oncelik", q: "Neden önce yeniden kullanım öneriyorsunuz?",
     keys: ["neden once", "oncelik", "siralama", "hangi yol", "nasil karar"], also: ["neden"],
-    a: "Uyandır önce cihazın yeniden kullanılmasını, sonra onarımı, en son geri dönüşümü önerir. Türkiye'deki elektronik atık yönetmeliği de yeniden kullanıma hazırlamayı öncelikli sayar. Kararı senin cevapların belirler.",
-    sources: ["S-044"], link: { href: "#/sec", label: "Bir cihazla dene" } },
+    a: "Uyandır önce cihazın yeniden kullanılmasını, sonra onarımı, en son geri dönüşümü önerir. Bunun nedeni, kullanılmaya devam eden bir cihazın yeni bir cihaz üretimine gerek bırakmayabilmesidir. Kararı senin cevapların belirler.",
+    sources: [], srcLabel: "Uyandır hakkında", link: { href: "#/sec", label: "Bir cihazla dene" } },
   { id: "silgenel", q: "Vermeden önce verimi nasıl silerim?",
     keys: [...WIPE_KEYS, "kisisel veri", "kisisel bilgi", "hesaptan cik", "hesap cikis", "yedekle"], also: ["veri", "fotograf"],
     a: `Herkes için ${WIPE_STEPS.length} adım: ${WIPE_STEPS.map((s, i) => `(${i + 1}) ${s}`).join(" ")} Kesin adımlar için cihazının üreticisinin resmî sayfasına bak.`,
@@ -321,7 +322,7 @@ export const QA = [
     sources: ["S-061"], link: { href: "#/veri-sil", label: "Veri silme rehberi" } },
   { id: "acilmiyor", q: "Telefonum bozuk, açılmıyor. Ne yapayım?",
     keys: ["acilmiyor", "acilmayan", "calismiyor", "calismayan", "bozuk", "bozuldu", "sarj olmuyor"], also: ["telefon", "cihaz"],
-    a: "Açılmayan cihazda veri silinemez; bu yüzden SIM ve hafıza kartını çıkar, teslim ederken veri güvenliğini sor. Sonra diğer çöplerden ayrı tut ve resmî bir toplama noktasına bırak. Kayıt dışı toplayıcıya verme.",
+    a: "Açılmayan cihazda verini kendin silemeyebilirsin; bu yüzden SIM ve hafıza kartını çıkar, teslim ederken veri güvenliğini sor. Sonra diğer çöplerden ayrı tut ve resmî bir toplama noktasına bırak. Kayıt dışı toplayıcıya verme.",
     sources: ["S-044"], srcNote: "Md. 11", link: { href: "#/sec", label: "Cihazın için plan yap" } },
   { id: "sorunlu", q: "Ekranı kırık ama açılıyor. Ne yapayım?",
     keys: ["kirik", "catlak", "sorunlu", "yavas", "sarj tutmuyor", "donuyor", "arizali"], also: ["ekran", "aciliyor"],
@@ -345,11 +346,11 @@ export const QA = [
     sources: ["S-019", "S-059"], srcNote: "örnek girişimler", link: { href: "#/nereye?yol=ver", label: "Bağış kanalları" } },
   { id: "pil", q: "Pil ya da powerbank'i nereye atarım?",
     keys: ["pil", "piller", "powerbank", "batarya", "aku", "yedek batarya"], also: [],
-    a: "Çalışmayan powerbank de elektronik atıktır: diğer çöplerden ayrı tut, resmî bir toplama noktasına bırak ve kayıt dışı toplayıcıya verme. Pillere özel toplama kuralları için kaynaklı bir bilgi henüz eklemedik; bırakmadan önce noktanın kabul edip etmediğini sor.",
+    a: "Çalışmayan powerbank'i diğer çöplerden ayrı tut, resmî bir toplama noktasına bırak ve kayıt dışı toplayıcıya verme. Pillere özel toplama kuralları için kaynaklı bir bilgi henüz eklemedik; bırakmadan önce noktanın kabul edip etmediğini sor.",
     sources: ["S-044"], srcNote: "Md. 11", link: { href: "#/ara?q=powerbank", label: "Powerbank için plan yap" } },
   { id: "aksesuar", q: "Şarj aleti, kablo ya da kulaklıkla ne yapayım?",
     keys: ["sarj aleti", "sarj cihazi", "kablo", "adaptor", "kulaklik", "aksesuar"], also: ["sarj"],
-    a: "Çalışıyorsa kullanan birine ver; çekmecede değil, kullanımda olsun. Çalışmıyorsa diğer çöplerden ayrı tut, resmî bir toplama noktasına bırak. Bu cihazlar kişisel veri taşımaz. Büyük elektronik mağazalarında küçük atıklar için toplama kabı bulunur.",
+    a: "Çalışıyorsa kullanan birine ver; çekmecede değil, kullanımda olsun. Çalışmıyorsa diğer çöplerden ayrı tut, resmî bir toplama noktasına bırak. Büyük elektronik mağazalarında küçük atıklar için toplama kabı bulunur.",
     sources: ["S-044"], srcNote: "Md. 10", link: { href: "#/sec", label: "Listeden seç" } },
   { id: "tv", q: "Eski televizyonu ya da monitörü ne yapayım?",
     keys: ["televizyon", "tv", "monitor", "tuplu"], also: ["ekran"],
@@ -393,7 +394,7 @@ export const QA = [
     sources: [], srcLabel: "Uyandır ürün kuralı (demo)", link: { href: "#/cuzdan", label: "İyilik Cüzdanı" } },
   { id: "etki", q: "Bunun çevreye etkisi ne?",
     keys: ["karbon", "co2", "emisyon", "cevre", "etki", "fayda", "sera gazi", "iklim"], also: [],
-    a: `Ver, sat ya da onar yolunda tahmini aralıklar (cihaz başına): telefon ${IMPACT.phone.reuse.join("–")}, tablet ${IMPACT.tablet.reuse.join("–")}, dizüstü bilgisayar ${IMPACT.laptop.reuse.join("–")} ${IMPACT_META.unit.replace("CO2", "CO₂")}. ${IMPACT_TEXT.reuseNote} Onarımda: ${IMPACT_TEXT.repairNote} Diğer cihazlar için: ${IMPACT_TEXT.qualitative} Geri dönüşümde sayı vermiyoruz: ${IMPACT_TEXT.recycle}`,
+    a: `Ver ya da sat yolunda tahmini aralıklar (cihaz başına): telefon ${IMPACT.phone.reuse.join("–")}, tablet ${IMPACT.tablet.reuse.join("–")}, dizüstü bilgisayar ${IMPACT.laptop.reuse.join("–")} ${IMPACT_META.unit.replace("CO2", "CO₂")}. ${IMPACT_TEXT.reuseNote} Onarımda: ${IMPACT_TEXT.repairQual} Telefon, tablet ve dizüstü dışındaki cihazlar için güvenilir bir sayı vermiyoruz. Geri dönüşümde sayı vermiyoruz: ${IMPACT_TEXT.recycle}`,
     sources: [...IMPACT.phone.src, ...IMPACT.tablet.src, ...IMPACT.laptop.src], srcNote: "üretici çevre raporları; ikame oranı varsayım", link: { href: "#/plan", label: "Planım" } },
   { id: "selam", q: "Merhaba, neler sorabilirim?",
     keys: ["merhaba", "selam", "yardim", "neler sorabilirim", "ne sorabilirim"], also: [],
