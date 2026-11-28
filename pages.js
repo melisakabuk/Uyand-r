@@ -5,7 +5,7 @@ import { setQuiet } from "./router.js";
 
 // Gizlilik cümlesi yalnızca ağ isteği testinde dış istek olmadığı doğrulandıysa gösterilir (KAPSAM V6, A10 testi).
 // Doğrulama: 08_test_ve_kontrol/GELISTIRICI_TEST_v3.md
-export const PRIVACY_VERIFIED = false;
+export const PRIVACY_VERIFIED = true;   // 2026-11-28 A10: e2e.mjs photo/demo, dış istek 0, GET dışı istek 0
 
 const srcLink = (label) => `<a href="#/hakkinda#kaynaklar">${esc(label)}</a>`;
 

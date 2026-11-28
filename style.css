@@ -107,7 +107,8 @@ body[data-route="tara"] .foot { display: none; }
 .home { padding-top: 18px; }
 .home h1 { font-size: clamp(2.2rem, 4.2vw, 3.3rem); line-height: 1.05; font-weight: 800; letter-spacing: -.03em; margin: 8px 0 10px; }
 .lead { font-size: 1.06rem; color: var(--text-2); max-width: 1000px; }
-.entries { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-top: 22px; }
+.entries { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin-top: 22px; }
+.entries > * { min-width: 0; }
 .entry-card { display: flex; flex-direction: column; gap: 6px; min-height: 176px; padding: 20px; border-radius: var(--r-md); background: var(--surface-grad);
   border: 1.5px solid var(--line-control); box-shadow: var(--hi), var(--lift); color: var(--text); text-decoration: none; transition: border-color .2s, transform .15s; }
 a.entry-card:hover { border-color: var(--wake); transform: translateY(-2px); }
@@ -176,7 +177,7 @@ a.entry-card:hover { border-color: var(--wake); transform: translateY(-2px); }
 .stage-hint { position: absolute; bottom: 16px; left: 50%; transform: translateX(-50%); background: rgba(11,16,21,.85); border: 1px solid var(--line); padding: 8px 18px; border-radius: var(--r-pill); font-size: .89rem; max-width: calc(100% - 32px); text-align: center; }
 .stage-pill { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); background: rgba(11,16,21,.92); border: 1px solid var(--wake-25); padding: 12px 20px; border-radius: var(--r-md); font-size: .94rem; text-align: center; max-width: calc(100% - 32px); }
 .stage-pill a { display: block; margin-top: 4px; font-size: .83rem; }
-.stage-card { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; padding: 24px; text-align: center; background: rgba(11,16,21,.6); }
+.stage-card { position: absolute; inset: 0; overflow-y: auto; display: flex; flex-direction: column; align-items: center; justify-content: safe center; gap: 12px; padding: 24px; text-align: center; background: rgba(11,16,21,.6); }
 .stage-card h2 { font-size: 1.44rem; }
 .stage-card p { color: var(--text-2); max-width: 520px; }
 .sc-ic .ic { width: 44px; height: 44px; color: var(--text-2); }
@@ -425,7 +426,8 @@ a.entry-card:hover { border-color: var(--wake); transform: translateY(-2px); }
   .page { padding: 14px 16px 24px; }
   .tabbar { display: grid; grid-template-columns: repeat(5, 1fr); position: fixed; left: 0; right: 0; bottom: 0; z-index: 30; height: calc(var(--nav-h) + env(safe-area-inset-bottom));
     padding-bottom: env(safe-area-inset-bottom); background: var(--surface); border-top: 1px solid var(--line); }
-  .tabbar a, .tabbar button { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; font-size: .72rem; font-weight: 600; color: var(--text-2); text-decoration: none; background: none; border: 0; cursor: pointer; min-height: var(--nav-h); }
+  .tabbar a, .tabbar button { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; font-size: .72rem; font-weight: 600; color: var(--text-2); text-decoration: none; background: none; border: 0; cursor: pointer; min-height: var(--nav-h); white-space: nowrap; overflow: hidden; }
+  html[data-text="large"] .tabbar a, html[data-text="large"] .tabbar button { font-size: .6rem; }
   .tabbar .ic { width: 24px; height: 24px; }
   .tabbar [aria-current="page"] { color: var(--wake); }
   .tab-badge { position: absolute; top: 6px; right: calc(50% - 22px); background: var(--wake); color: var(--wake-ink); border-radius: var(--r-pill); font-size: .67rem; min-width: 18px; text-align: center; padding: 0 4px; }
@@ -453,6 +455,11 @@ a.entry-card:hover { border-color: var(--wake); transform: translateY(-2px); }
   .labels { grid-template-columns: 1fr; }
   .strip { gap: 6px 10px; }
   .actions .btn.primary { width: 100%; }
+  .stage { height: 62vh; }
+  .stage-card { gap: 8px; padding: 14px; }
+  .stage-card h2 { font-size: 1.17rem; }
+  .stage-card p { font-size: .83rem; }
+  .sc-ic { display: none; }
 }
 @media print {
   .topbar, .tabbar, .foot, .actions, .pr-actions { display: none !important; }
