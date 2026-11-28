@@ -115,6 +115,7 @@ function renderStage() {
   let pillHtml = "";
   if (state.kind && models.det === "loading") pillHtml = `Yapay zekâ hazırlanıyor, birkaç saniye… <a href="#/sec">Beklemek istemiyorsan listeden seç</a>`;
   else if (state.kind && models.det === "error") pillHtml = `Tanıma şu an çalışmıyor. <a href="#/sec">Listeden seçebilirsin.</a>`;
+  if (state.kind && models.det === "error" && $("#hud-txt")) $("#hud-txt").textContent = "Tanıma kapalı · Listeden seçebilirsin";
   else if (state.photoBusy) pillHtml = "Yapay zekâ bakıyor…";
   pill.innerHTML = pillHtml;
   pill.hidden = !pillHtml;

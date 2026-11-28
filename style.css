@@ -423,11 +423,12 @@ a.entry-card:hover { border-color: var(--wake); transform: translateY(-2px); }
   .mainnav, .plan-link { display: none; }
   .top-actions { margin-left: auto; }
   .scan-layout { height: auto; }
-  .page { padding: 14px 16px 24px; }
+  .page { padding: 14px 16px calc(24px + var(--nav-h) + env(safe-area-inset-bottom)); }
+  #screen-review .actions { bottom: calc(var(--nav-h) + env(safe-area-inset-bottom)); }
   .tabbar { display: grid; grid-template-columns: repeat(5, 1fr); position: fixed; left: 0; right: 0; bottom: 0; z-index: 30; height: calc(var(--nav-h) + env(safe-area-inset-bottom));
     padding-bottom: env(safe-area-inset-bottom); background: var(--surface); border-top: 1px solid var(--line); }
   .tabbar a, .tabbar button { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; font-size: .72rem; font-weight: 600; color: var(--text-2); text-decoration: none; background: none; border: 0; cursor: pointer; min-height: var(--nav-h); white-space: nowrap; overflow: hidden; }
-  html[data-text="large"] .tabbar a, html[data-text="large"] .tabbar button { font-size: .6rem; }
+  html[data-text="large"] .tabbar a, html[data-text="large"] .tabbar button { font-size: .66rem; }
   .tabbar .ic { width: 24px; height: 24px; }
   .tabbar [aria-current="page"] { color: var(--wake); }
   .tab-badge { position: absolute; top: 6px; right: calc(50% - 22px); background: var(--wake); color: var(--wake-ink); border-radius: var(--r-pill); font-size: .67rem; min-width: 18px; text-align: center; padding: 0 4px; }

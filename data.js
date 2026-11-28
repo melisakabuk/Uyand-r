@@ -44,7 +44,6 @@ export const CATALOG = [
     xray: [
       { label: "Altın", value: "≈36 mg", sourced: true },
       { label: "Gümüş", value: "≈90 mg", sourced: true },
-      { label: "Batarya", value: "lityum, kobalt", sourced: false },
     ],
     xrayNote: "Bir örnek telefonda (Plymouth Üniv., 2019)", xraySource: "S-036",
     sources: ["S-036", "S-042", "S-043", "S-061", "S-044"] },
