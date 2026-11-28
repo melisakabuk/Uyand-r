@@ -12,7 +12,7 @@
 
 ## Teknik (iki yapay zekâ modeli, tamamen tarayıcıda, internetsiz)
 - **Model 1 — canlı nesne tespiti:** MediaPipe Tasks Vision 0.10.14 + EfficientDet-Lite0 (COCO). Telefon, dizüstü, klavye, fare, kumanda, TV/monitör.
-- **Model 2 — görsel-dil modeli:** MobileCLIP-S0 (Transformers.js 3.2.4, q8, ~12 MB görüntü kodlayıcısı). "Ortadaki nesneyi tanı" (tablet, şarj aleti, kablo, kulaklık, powerbank) ve telefon ekranı için çatlak/sağlam ipucu. Metin gömmeleri önceden hesaplandı (`vendor/models/clip_text_embeds.json`).
+- **Model 2 — görsel-dil modeli:** MobileCLIP-S0 (Transformers.js 3.2.4, fp16, ~23 MB görüntü kodlayıcısı; q8 sürümü bozuk sonuç verdiği için kullanılmıyor). "Ortadaki nesneyi tanı" (tablet, şarj aleti, kablo, kulaklık, powerbank), Model 1 kutularında telefon ↔ kumanda doğrulaması (telefonun arkası kumanda sanılıyordu) ve telefon ekranı için çatlak/sağlam ipucu. Metin gömmeleri önceden hesaplandı (`vendor/models/clip_text_embeds.json`).
 - Doğruluk gerçek cihazlarla henüz ölçülmedi; ipuçları karar değil öneridir.
 - Kısayollar: `Enter` = ana buton · `Shift+D` = `demo/cekmece.jpg` yedek demosu · `?debug=1` = güven yüzdeleri.
 - Yazı tipi: Inter (SIL OFL, `fonts/`). İkonlar Lucide stilinde elle çizildi.

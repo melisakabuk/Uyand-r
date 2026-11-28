@@ -2,7 +2,7 @@
 // Model 1: MediaPipe EfficientDet-Lite0 (canlı nesne tespiti, COCO)
 // Model 2: MobileCLIP-S0 (ai.js; ortadaki nesneyi tanıma + telefon ekranı ipucu)
 import { ObjectDetector, FilesetResolver } from "./vendor/mediapipe/vision_bundle.mjs";
-import { loadClip, identifyCenter, phoneCondition } from "./ai.js";
+import { loadClip, clipReady, identifyCenter, phoneCondition, classifyBox } from "./ai.js";
 import {
   COCO_MAP, DEVICES, MANUAL_TYPES, WIPE_STEPS, WIPE_LINKS, TAGS, SCHOOL_SAMPLE, MY_CLASS,
 } from "./data.js";
@@ -20,8 +20,53 @@ const state = {
   source: null,            // aktif görüntü kaynağı (video veya img)
   xray: true, aim: 0,      // aim: ortadaki nesne tanıma çerçevesinin gösterim zamanı
   prevKeys: new Set(),
+  verdicts: [],           // Model 2 doğrulamaları: {box, type, t}
+  verifyBusy: false,
 };
 const HISTORY = 15;
+
+// ---------- Model 2 ile doğrulama (telefon ↔ kumanda karışıklığı) ----------
+// Model 1 telefonun arkasını sıkça "kumanda" sanıyor. Bu sınıflardaki kutular Model 2'ye
+// yeniden sordurulur; sonuç kutu takibiyle önbelleğe alınır.
+const NEEDS_VERIFY = new Set(["phone", "remote"]);
+const VERIFY_KEYS = ["phone", "remote"];   // yalnız bilinen karışıklık: telefon ↔ kumanda
+const VERIFY_TTL = 3000;
+function iou(a, b) {
+  const x1 = Math.max(a.originX, b.originX), y1 = Math.max(a.originY, b.originY);
+  const x2 = Math.min(a.originX + a.width, b.originX + b.width), y2 = Math.min(a.originY + a.height, b.originY + b.height);
+  const inter = Math.max(0, x2 - x1) * Math.max(0, y2 - y1);
+  return inter / (a.width * a.height + b.width * b.height - inter || 1);
+}
+function findVerdict(box) {
+  const now = performance.now(), still = state.source === state.image;
+  let best = null, bi = 0.35;
+  for (const v of state.verdicts) {
+    const o = iou(v.box, box);
+    if (o > bi && (still || now - v.t < VERIFY_TTL)) { best = v; bi = o; }
+  }
+  return best;
+}
+// Dönüş: cihaz türü, "pending" (doğrulanıyor) veya null (cihaz değil)
+function resolveType(d) {
+  const coco = COCO_MAP[d.categories[0].categoryName];
+  if (!coco || !NEEDS_VERIFY.has(coco) || !clipReady()) return coco || null;
+  const v = findVerdict(d.boundingBox);
+  if (v) { v.box = d.boundingBox; return v.type; }
+  if (!state.verifyBusy && state.source) verifyBox(state.source, d.boundingBox, coco);
+  return "pending";
+}
+async function verifyBox(source, box, coco) {
+  state.verifyBusy = true;
+  try {
+    const r = await classifyBox(source, box, VERIFY_KEYS);
+    const top = r[0];
+    const type = top.p >= 0.6 ? top.key : coco;   // emin değilse Model 1'in kararı kalır
+    state.verdicts = state.verdicts.filter((v) => performance.now() - v.t < VERIFY_TTL * 2);
+    state.verdicts.push({ box, type, t: performance.now(), p: top.p });
+    if (DEBUG) console.log("VERIFY", coco, "->", type, JSON.stringify(r.slice(0, 3)));
+  } catch (e) { console.warn("doğrulama hatası", e); state.verdicts.push({ box, type: coco, t: performance.now() }); }
+  state.verifyBusy = false;
+}
 
 // ---------- Model 1 ----------
 async function loadDetector() {
@@ -114,6 +159,13 @@ async function analyzePhoto(file) {
   await setMode("IMAGE");
   const dets = state.detector.detect(img).detections || [];
   state.lastDetections = dets;
+  try {
+    await loadClip();
+    for (const d of dets) {
+      const coco = COCO_MAP[d.categories[0].categoryName];
+      if (NEEDS_VERIFY.has(coco)) await verifyBox(img, d.boundingBox, coco);
+    }
+  } catch (e) { console.warn("Model 2 yok, doğrulamasız devam", e); }
   state.camCounts = countByType(dets);
   const now = performance.now();
   Object.keys(state.camCounts).forEach((t) => (state.firstSeen[t] = now));
@@ -133,8 +185,8 @@ async function analyzePhoto(file) {
 function countByType(dets) {
   const c = {};
   for (const d of dets) {
-    const type = COCO_MAP[d.categories[0].categoryName];
-    if (type) c[type] = (c[type] || 0) + 1;
+    const type = resolveType(d);
+    if (type && type !== "pending") c[type] = (c[type] || 0) + 1;
   }
   return c;
 }
@@ -169,9 +221,18 @@ function draw(source, w, h, dets) {
   ctx.globalAlpha = 1;
   ctx.drawImage(source, 0, 0, w, h);
 
-  const boxes = dets
-    .map((d) => ({ d, type: COCO_MAP[d.categories[0].categoryName] }))
-    .filter((b) => b.type);
+  const all = dets.map((d) => ({ d, type: resolveType(d) })).filter((b) => b.type);
+  const pending = all.filter((b) => b.type === "pending");
+  const boxes = all.filter((b) => b.type !== "pending");
+  for (const { d } of pending) {
+    const { originX: x, originY: y, width: bw, height: bh } = d.boundingBox;
+    ctx.save();
+    ctx.setLineDash([8 * k, 8 * k]);
+    ctx.strokeStyle = "rgba(242,246,248,.7)";
+    ctx.lineWidth = 2 * k;
+    ctx.strokeRect(x, y, bw, bh);
+    ctx.restore();
+  }
 
   if (state.xray && boxes.length) {
     // 1) dış alanı karart
@@ -377,7 +438,7 @@ function renderManualChips() {
 }
 function resetScan() {
   stopCamera();
-  Object.assign(state, { history: [], camCounts: {}, manual: [], removed: {}, firstSeen: {}, lastDetections: [], lastVideoTime: -1 });
+  Object.assign(state, { history: [], camCounts: {}, manual: [], removed: {}, firstSeen: {}, lastDetections: [], lastVideoTime: -1, verdicts: [], verifyBusy: false });
   state.prevKeys = new Set();
   $("#ai-result").innerHTML = "";
   renderFound();
@@ -397,7 +458,8 @@ async function identify() {
     const top = res[0];
     const pct = (p) => `%${Math.round(p * 100)}`;
     const cands = res.filter((r) => r.key !== "none" && DEVICES[r.key]).slice(0, 3);
-    if (top.key !== "none" && DEVICES[top.key] && top.p >= 0.4) {
+    const margin = top.p - (res[1] ? res[1].p : 0);
+    if (top.key !== "none" && DEVICES[top.key] && top.p >= 0.55 && margin >= 0.25) {
       addManual(top.key, "clip");
       toast(`${DEVICES[top.key].name} uyandı`, DEVICES[top.key].icon);
       box.innerHTML = `<div><b>${DEVICES[top.key].name}</b> olarak tanındı ve eklendi.</div>
@@ -428,7 +490,7 @@ function snapshot() {
 }
 function toReview() {
   const snap = snapshot();
-  const phoneBoxes = state.lastDetections.filter((d) => COCO_MAP[d.categories[0].categoryName] === "phone");
+  const phoneBoxes = state.lastDetections.filter((d) => resolveType(d) === "phone");
   state.devices = currentList().map((it, i) => ({ id: i, type: it.type, source: it.source, works: null, wiped: null, hint: null }));
   renderRows();
   show("review");

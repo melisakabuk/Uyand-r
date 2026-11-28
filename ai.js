@@ -2,7 +2,7 @@
 // 1) identify: tek bir nesneyi tanır (COCO modelinin bilmediği tablet, şarj aleti, kablo vb.)
 // 2) condition: telefon ekranında görünür kırık var mı?
 // Metin gömmeleri önceden hesaplandı (vendor/models/clip_text_embeds.json); tarayıcı yalnızca
-// görüntü kodlayıcısını (~12 MB) yükler. Tamamen yerel, internetsiz.
+// görüntü kodlayıcısını (fp16, ~23 MB) yükler. Not: q8 sürümü bozuk sonuç verdi (her şeye "telefon"), kullanılmaz. Tamamen yerel, internetsiz.
 import {
   env, AutoProcessor, CLIPVisionModelWithProjection, RawImage,
 } from "./vendor/transformers/transformers.min.js";
@@ -27,7 +27,7 @@ export function loadClip() {
   loading = (async () => {
     const [p, v, e] = await Promise.all([
       AutoProcessor.from_pretrained(MODEL_ID),
-      CLIPVisionModelWithProjection.from_pretrained(MODEL_ID, { dtype: "q8", device: "wasm" }),
+      CLIPVisionModelWithProjection.from_pretrained(MODEL_ID, { dtype: "fp16", device: "wasm" }),
       fetch(base + "models/clip_text_embeds.json").then((r) => r.json()),
     ]);
     processor = p; vision = v; embeds = e;
@@ -83,6 +83,17 @@ export async function identifyCenter(source, frac = 0.6) {
   res.ms = Math.round(performance.now() - t0);
   res.rect = rect;
   return res;
+}
+
+// Model 1'in kutusunu yalnız verilen sınıflar arasında yeniden sınıflandırır
+// (ör. telefon arkası ↔ kumanda karışıklığı). Dönüş: [{key, p}, ...]
+export async function classifyBox(source, box, keys) {
+  await loadClip();
+  const emb = await embedRegion(source, { x: box.originX, y: box.originY, w: box.width, h: box.height });
+  const sub = {};
+  keys.forEach((k) => (sub[k] = embeds.identify[k]));
+  embeds._sub = sub;
+  return rank(emb, "_sub");
 }
 
 // Telefon kutusu için ekran durumu: {cracked: p, intact: p}
