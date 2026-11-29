@@ -3,7 +3,7 @@
 // Fotoğraf YALNIZCA kullanıcı "Modelini tanı (watsonx)" düğmesine bastığında, ortadan kırpılmış kare olarak gönderilir.
 import { $, icon, esc, params } from "./core.js";
 import { BY_ID } from "./data.js";
-import { buildModelIndex, matchModel, modelImpact } from "./modelmatch.js";
+import { buildModelIndex, matchModel, modelImpact, modelTotalNote } from "./modelmatch.js";
 
 export const PROXY = params.get("proxy") || "http://127.0.0.1:8787";
 export const wx = { mode: "checking", chat: null, vision: null };      // checking | live | mock | off
@@ -85,7 +85,8 @@ const pct = (c) => (c == null ? "?" : "%" + Math.round(c * 100));
 
 export function modelInfoLine(entry, path = "reuse") {
   const im = entry && modelImpact(entry, path);
-  if (!im) return "";
+  const tot = modelTotalNote(entry);
+  if (!im) return tot ? `<div class="wx-imp"><p>${icon("i-info")}<span>${esc(tot)}</span></p></div>` : "";
   return `<div class="wx-imp">${im.footprint ? `<p>${icon("i-info")}<span>${esc(im.footprint)}</span></p>` : ""}<p>${icon("i-info")}<span>${esc(im.avoided)}</span></p></div>`;
 }
 
@@ -108,7 +109,7 @@ export function renderModelResult(box, res, { typeHint = null, onApply } = {}) {
   let entry = matchModel(MODEL_INDEX, res);
   const typed = MODEL_INDEX.filter((m) => !typeHint || !m.type || m.type === typeHint);
   const sameBrand = res.brand ? typed.filter((m) => m.brand.toLowerCase() === res.brand.toLowerCase()) : [];
-  const list = sameBrand.length ? sameBrand : typed;               // marka okunduysa liste o markaya süzülür
+  const list = [...(sameBrand.length ? sameBrand : typed)].sort((a, b) => a.name.localeCompare(b.name, "tr", { numeric: true }));               // marka okunduysa liste o markaya süzülür
   const draw = (corrected) => {
     const type = (entry && entry.type && BY_ID[entry.type] ? entry.type : typeHint) || null;
     const dname = type ? BY_ID[type].name : null;

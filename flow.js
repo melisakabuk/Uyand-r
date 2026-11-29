@@ -271,8 +271,8 @@ const MODEL_TYPES = ["phone", "tablet", "laptop"];
 function modelOptions(opts, selected) {
   const brands = [...new Set(opts.map((m) => m.brand || "Diğer"))].sort((a, b) => a.localeCompare(b, "tr"));
   return brands.map((br) => `<optgroup label="${esc(br)}">${opts.filter((m) => (m.brand || "Diğer") === br)
-    .sort((a, b) => (b.year || 0) - (a.year || 0) || a.name.localeCompare(b.name, "tr", { numeric: true }))
-    .map((m) => `<option value="${esc(m.id)}" ${selected === m.id ? "selected" : ""}>${esc(m.name)}${m.kg == null ? " (genel aralık)" : ""}</option>`).join("")}</optgroup>`).join("");
+    .sort((a, b) => a.name.localeCompare(b.name, "tr", { numeric: true }))
+    .map((m) => `<option value="${esc(m.id)}" ${selected === m.id ? "selected" : ""}>${esc(m.name)}${m.kg != null ? "" : m.total != null ? " (toplam değer)" : " (genel aralık)"}</option>`).join("")}</optgroup>`).join("");
 }
 function modelRow(it, path) {
   const e = it.model && it.model.entryId ? modelById(it.model.entryId) : null;

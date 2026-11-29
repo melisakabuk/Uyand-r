@@ -19,7 +19,7 @@ export function entryInfo(e) {
   return {
     id: String(first(e.id, name)), name, brand: e.brand || "", model: e.model || "", year: first(e.year, e.release_year) || null,
     type: first(e.type, e.device_type, e.category) || null,
-    kg: Number.isFinite(kg) ? kg : null, range,
+    kg: Number.isFinite(kg) ? kg : null, range, total: Number.isFinite(num(e.total_kgco2e)) ? num(e.total_kgco2e) : null,
     calc: e.total_kgco2e != null && e.production_share != null,                       // toplam × üretim payı
     inferred: /çıkarım/i.test(String(e.read_level || "")),
     srcLabel: first(e.source_label, e.src_label, e.source_name, e.sourceLabel, src[0] && SOURCES[src[0]] && SOURCES[src[0]].short,
@@ -74,6 +74,12 @@ export function modelsInText(index, text, max = 2) {
 
 const fmt = (x) => (Math.round(x * 10) / 10).toLocaleString("tr-TR");
 const U = () => IMPACT_META.unit.replace("CO2", "CO₂");
+// Üretim payı okunamayan modellerde raporun TOPLAM yaşam döngüsü değeri gösterilir (kaçınılan hesabında KULLANILMAZ).
+export function modelTotalNote(it) {
+  if (!it || it.kg != null || it.total == null) return null;
+  const v = (Math.round(it.total * 100) / 100).toLocaleString("tr-TR");
+  return `Bu modelin toplam yaşam döngüsü ayak izi: ${v} ${U()} (${it.srcLabel || "üretici raporu"}). Raporda üretim payı okunamadığı için kaçınılan değerde cihaz türünün genel aralığı kullanılır.`;
+}
 // Model bazlı etki: yalnızca ver/sat (reuse) yolunda (onarım nitel kalır, BK v4 K-01).
 // İki değer AYRI verilir (yeşil aklamayı önlemek için): (1) modelin üretim ayak izi (üretici beyanı),
 // (2) yeniden kullanımla tahmini kaçınılan = benzer yeni bir cihazın üretimi × ikame %30–60 (VARSAYIM).
