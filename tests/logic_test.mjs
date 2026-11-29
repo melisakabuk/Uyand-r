@@ -80,6 +80,9 @@ ok(answerQA(qi, "Eski telefonumu mağazaya geri verebilir miyim?")?.item.id === 
 { const { citedSources: cs } = await import("../qa.js"); const c = [{ id: "QA:satici", sources: ["S-044"] }, { id: "QA:x", sources: ["S-040"] }];
   ok(cs("Evet. [QA:satici]", ["S-044","S-040"], null, c).join() === "S-044", "kayıt atfı → yalnız o kaydın kaynağı");
   ok(cs("Bunu bilmiyorum [QA:satici]", ["S-044"], null, c).length === 0, "bilmiyorum → kaynak yok"); }
+{ const M = await import("../modelmatch.js"); const e = { kg: null, total: 21.25, srcLabel: "x" };
+  ok(M.totalUpperBound(e) === 13, "üretim yoksa üst sınır toplam × 0,6 (13)");
+  ok(/en fazla 13/.test(M.modelTotalNote(e, "reuse")) && !/en fazla/.test(M.modelTotalNote(e, "recycle")), "üst sınır yalnız ver/sat yolunda"); }
 // --- Etki (ETKI_DEGERLERI_v1) ---
 ok(impactFor("phone", "reuse").kind === "numeric" && impactFor("phone", "reuse").range.join("-") === "11-34", "telefon reuse 11–34");
 ok(impactFor("laptop", "repair").kind === "qual" && /erteleyebilir/.test(impactFor("laptop", "repair").text), "dizüstü onarım: nitel (BK v4 K-01)");

@@ -75,11 +75,16 @@ export function modelsInText(index, text, max = 2) {
 const fmt = (x) => (Math.round(x * 10) / 10).toLocaleString("tr-TR");
 const U = () => IMPACT_META.unit.replace("CO2", "CO₂");
 // Üretim payı okunamayan modellerde raporun TOPLAM yaşam döngüsü değeri gösterilir (kaçınılan hesabında KULLANILMAZ).
-export function modelTotalNote(it) {
+export function modelTotalNote(it, path) {
   if (!it || it.kg != null || it.total == null) return null;
   const v = (Math.round(it.total * 100) / 100).toLocaleString("tr-TR");
-  return `Bu modelin toplam yaşam döngüsü ayak izi: ${v} ${U()} (${it.srcLabel || "üretici raporu"}). Raporda üretim payı okunamadığı için kaçınılan değerde cihaz türünün genel aralığı kullanılır.`;
+  const base = `Bu modelin toplam yaşam döngüsü ayak izi: ${v} ${U()} (${it.srcLabel || "üretici raporu"}). Raporda üretim payı okunamadı.`;
+  if (path !== "reuse") return base;
+  const hi = IMPACT_META.substitution[1], max = totalUpperBound(it);
+  return `${base} Üretim emisyonu toplamı aşamayacağı için yeniden kullanımla tahmini kaçınılan en fazla ${max} ${U()} (ikame en çok %${Math.round(hi * 100)} varsayımı; alt sınır bilinmiyor).`;
 }
+// Üst sınır: toplam × en yüksek ikame varsayımı, yukarı yuvarlanır.
+export const totalUpperBound = (it) => (it && it.kg == null && it.total != null ? Math.ceil(it.total * IMPACT_META.substitution[1]) : null);
 // Model bazlı etki: yalnızca ver/sat (reuse) yolunda (onarım nitel kalır, BK v4 K-01).
 // İki değer AYRI verilir (yeşil aklamayı önlemek için): (1) modelin üretim ayak izi (üretici beyanı),
 // (2) yeniden kullanımla tahmini kaçınılan = benzer yeni bir cihazın üretimi × ikame %30–60 (VARSAYIM).

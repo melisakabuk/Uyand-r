@@ -3,7 +3,7 @@ import { $, icon, esc, ext, toast, REDUCED } from "./core.js";
 import { BY_ID, PATHS, POINTS, SOURCES, impactFor, IMPACT_META } from "./data.js";
 import * as W from "./wallet.js";
 import { modelById } from "./watsonx.js";
-import { modelImpact, modelTotalNote } from "./modelmatch.js";
+import { modelImpact, modelTotalNote, totalUpperBound } from "./modelmatch.js";
 
 const unit = () => IMPACT_META.unit.replace("CO2", "CO₂");
 const pathName = (path, d) => (path === "reuse" && d && !d.hasData ? PATHS.reuse.titleNoData : PATHS[path].title);
@@ -41,11 +41,18 @@ export function impactBox(it, d, just) {
        <p class="im-note">${esc(im.note)}</p>
        <p class="a-src">Kaynak: üretici çevre raporları · ${im.src.map((s) => ext(SOURCES[s].url, esc(SOURCES[s].short))).join(" · ")}</p>`
     : `<p class="im-note">${esc(im.text)}</p><p class="a-src">Nitel ifade; bu cihaz ve yol için sayısal tahmin vermiyoruz.</p>`;
-  const tot = !mim && it.model && it.model.entryId ? modelTotalNote(modelById(it.model.entryId)) : null;
+  const m = !mim && it.model && it.model.entryId ? modelById(it.model.entryId) : null;
+  const tot = modelTotalNote(m, path), max = path === "reuse" ? totalUpperBound(m) : null;
+  // Model toplamı biliniyorsa genel tür aralığı GÖSTERİLMEZ (aralık modelin toplamını aşabilir).
+  const shown = max != null
+    ? `<p class="im-val"><span class="im-tag">Tahmini</span><b>en fazla ${max} ${unit()}</b><span class="datatag">${icon("i-info")}Model: ${esc(it.model.label)}</span></p>
+       <p class="im-note">${esc(tot)} Kesin değer değildir.</p>
+       <p class="a-src">Kaynak: ${m.url ? ext(m.url, esc(m.srcLabel || "üretici raporu")) : esc(m.srcLabel || "üretici raporu")}</p>`
+    : `${tot ? `<p class="im-line">${esc(tot)}</p>` : ""}${body}`;
   return `<div class="deliver ${just ? "just" : ""}">
     ${burst}
     <p class="dl-h" tabindex="-1">${icon("i-check")}${esc(d.name)} çekmeceden çıktı. Teşekkürler!</p>
-    <div class="impact"><p class="im-h">Tahmini çevresel yarar</p>${tot ? `<p class="im-line">${esc(tot)}</p>` : ""}${body}</div>
+    <div class="impact"><p class="im-h">Tahmini çevresel yarar</p>${shown}</div>
     <p class="dl-pts">${st === "confirmed" ? `<b>+${POINTS[path]} puan</b> · onaylandı` : st === "pending" ? `<b>+${POINTS[path]} puan</b> · beklemede (teslim noktasında QR ile onaylanır)` : "Puan kaydı yok"}
       · <a href="#/cuzdan">İyilik Cüzdanı</a>${st !== "confirmed" ? ` · <button type="button" class="linkbtn" data-undo="${it.uid}">Geri al</button>` : ""}</p>
   </div>`;

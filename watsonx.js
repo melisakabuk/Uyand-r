@@ -85,7 +85,7 @@ const pct = (c) => (c == null ? "?" : "%" + Math.round(c * 100));
 
 export function modelInfoLine(entry, path = "reuse") {
   const im = entry && modelImpact(entry, path);
-  const tot = modelTotalNote(entry);
+  const tot = modelTotalNote(entry, path);
   if (!im) return tot ? `<div class="wx-imp"><p>${icon("i-info")}<span>${esc(tot)}</span></p></div>` : "";
   return `<div class="wx-imp">${im.footprint ? `<p>${icon("i-info")}<span>${esc(im.footprint)}</span></p>` : ""}<p>${icon("i-info")}<span>${esc(im.avoided)}</span></p></div>`;
 }
