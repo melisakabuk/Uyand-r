@@ -76,6 +76,7 @@ const qcases = [
 for (const [q, want] of qcases) { const r = answerQA(qi, q); ok(r && r.item.id === want, `sor "${q}" → ${r && r.item.id} (beklenen ${want})`); }
 for (const q of ["akıllı süpürge", "hava durumu nasıl", "bitcoin", "samsung", "", "eski"]) ok(answerQA(qi, q) === null, `sor "${q}" eşleşmemeli`);
 
+ok(answerQA(qi, "Eski telefonumu mağazaya geri verebilir miyim?")?.item.id === "satici", "mağazaya geri verme → satici");
 // --- Etki (ETKI_DEGERLERI_v1) ---
 ok(impactFor("phone", "reuse").kind === "numeric" && impactFor("phone", "reuse").range.join("-") === "11-34", "telefon reuse 11–34");
 ok(impactFor("laptop", "repair").kind === "qual" && /erteleyebilir/.test(impactFor("laptop", "repair").text), "dizüstü onarım: nitel (BK v4 K-01)");

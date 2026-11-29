@@ -280,7 +280,7 @@ export const QA = [
     a: `${ch("municipal").text} ${ch("municipal").how}`,
     sources: ["S-044"], srcNote: "Md. 8", link: { href: "#/nereye?yol=geri", label: "Geri dönüşüm kanalları" } },
   { id: "satici", q: "Yeni cihaz alırken eskisini satıcıya verebilir miyim?",
-    keys: ["satici", "geri alir", "geri alim", "yeni alirken", "yeni cihaz", "eskisini"], also: ["magaza", "yeni"],
+    keys: ["satici", "geri alir", "geri alim", "yeni alirken", "yeni cihaz", "eskisini", "magazaya geri", "magazaya ver", "magazaya birak", "geri ver", "satin aldigim"], also: ["magaza", "yeni"],
     a: `${ch("seller").text} ${ch("seller").how}`,
     sources: ["S-044"], srcNote: "Md. 10", link: { href: "#/nereye?yol=geri", label: "Geri dönüşüm kanalları" } },
   { id: "operator", q: "Operatör ya da mağaza toplama kutusu var mı?",

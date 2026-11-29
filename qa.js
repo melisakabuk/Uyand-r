@@ -39,7 +39,8 @@ export function answerQA(index, query) {
   return rankQA(index, query, 1)[0] || null;
 }
 // RAG bağlamı (D-018): eşiği geçen en iyi k kayıt, puana göre azalan (eşitlikte liste sırası).
-export function rankQA(index, query, k = 5) {
+// loose: yalnızca Granite bağlamı için; zayıf eşleşmeler de girer, ilgisizse Granite "bilmiyorum" der.
+export function rankQA(index, query, k = 5, loose = false) {
   const words = normalizeTR(query).split(" ").filter((w) => w && !STOP.has(w));
   if (!words.length) return [];
   const out = [];
@@ -48,9 +49,9 @@ export function rankQA(index, query, k = 5) {
     const best = words.map(() => 0);
     let strong = false;
     for (const [ph, w] of it._k) if (applyPhrase(words, ph, w, best) && w > 1) strong = true;
-    if (!strong) continue;                           // yalnızca bağlam sözcüğüyle cevap verilmez
+    if (!strong && !loose) continue;                           // yalnızca bağlam sözcüğüyle cevap verilmez
     const score = best.reduce((a, b) => a + b, 0);
-    if (score >= QA_THRESHOLD) out.push({ item: it, score });
+    if (loose ? score > 0 : score >= QA_THRESHOLD) out.push({ item: it, score });
   }
   return out.sort((a, b) => (Math.abs(b.score - a.score) > 1e-9 ? b.score - a.score : a.item.order - b.item.order)).slice(0, k);
 }

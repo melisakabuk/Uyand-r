@@ -71,7 +71,7 @@ export function mountAsk(root, { idPrefix, onNavigate } = {}) {
     if (wx.mode === "checking") await wxReady();             // doğrudan #/sor?q= bağlantısında durum henüz bilinmiyor
     const ranked = rankQA(QI, q, 5);
     const r = ranked[0] || null;
-    const ctx = wxOnline() ? buildRagContext(ranked, modelsInText(MODEL_INDEX, q), 5) : [];
+    const ctx = wxOnline() ? buildRagContext(ranked.length ? ranked : rankQA(QI, q, 5, true), modelsInText(MODEL_INDEX, q), 5) : [];
     if (!ctx.length) { log.insertAdjacentHTML("beforeend", `<div class="msg u"><p>${esc(q)}</p></div>${answerHTML(q, r)}`); scroll(); return; }
     log.insertAdjacentHTML("beforeend", `<div class="msg u"><p>${esc(q)}</p></div><div class="msg a pending">Granite yanıtlıyor (yalnızca Uyandır kaynaklarından)…</div>`);
     const slot = log.lastElementChild; scroll();
