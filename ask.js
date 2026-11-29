@@ -23,12 +23,12 @@ function srcLine(x) {
 }
 function graniteHTML(res, ctx, top) {
   const allowed = [...new Set(ctx.flatMap((c) => c.sources))];
-  const ids = citedSources(res.answer, allowed, SOURCES);
+  const ids = citedSources(res.answer, allowed, SOURCES, ctx);
   const x = top && BY_QA[top.item.id];
   const links = ids.map((s) => `<span data-src="${s}">${ext(SOURCES[s].url, esc(SOURCES[s].short))}</span>`).join(" · ");
   const recs = ctx.map((c) => c.id).join(", ");
   return `<div class="msg a wx" data-qa="${x ? x.id : "none"}" data-wx="1"><p class="a-tag">${icon("i-sparkle")}watsonx Granite · kaynaklı${res.mock ? " · <b>MOCK yanıt</b>" : ""}</p>
-    <p>${esc(res.answer)}</p>
+    <p>${esc(res.answer.replace(/\s*\[(?:QA|MODEL):[^\]]*\]/g, ""))}</p>
     <p class="a-src">${links ? `Kaynak: ${links} · ` : "Kaynak belirtilmedi · "}<span class="a-chk">Bağlam: ${esc(recs)}</span> · <span class="a-chk">Son kontrol: ${CHECKED}</span></p>
     ${x && x.link ? `<a class="btn secondary sm a-go" href="${x.link.href}">${esc(x.link.label)}${icon("i-arrow-right")}</a>` : ""}</div>`;
 }
