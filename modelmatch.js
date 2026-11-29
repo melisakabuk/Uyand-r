@@ -5,7 +5,7 @@
 import { normalizeTR } from "./search.js";
 import { IMPACT_META, SOURCES } from "./data.js";
 
-const norm = (s) => normalizeTR(String(s ?? "")).replace(/[^a-z0-9]+/g, " ").trim();
+const norm = (s) => normalizeTR(String(s ?? "").replace(/\+/g, " plus ")).replace(/[^a-z0-9]+/g, " ").trim();   // "S23+" ≠ "S23" (BK v5 K-01)
 const compact = (s) => norm(s).replace(/ /g, "");
 const first = (...v) => v.find((x) => x !== undefined && x !== null && x !== "");
 const num = (v) => (typeof v === "number" ? v : typeof v === "string" && v.trim() ? Number(v.replace(",", ".")) : NaN);
@@ -20,6 +20,8 @@ export function entryInfo(e) {
     id: String(first(e.id, name)), name, brand: e.brand || "", model: e.model || "", year: first(e.year, e.release_year) || null,
     type: first(e.type, e.device_type, e.category) || null,
     kg: Number.isFinite(kg) ? kg : null, range,
+    calc: e.total_kgco2e != null && e.production_share != null,                       // toplam × üretim payı
+    inferred: /çıkarım/i.test(String(e.read_level || "")),
     srcLabel: first(e.source_label, e.src_label, e.source_name, e.sourceLabel, src[0] && SOURCES[src[0]] && SOURCES[src[0]].short,
       e.brand && `${e.brand} ürün çevre raporu${src[0] ? `, ${src[0]}` : ""}`) || null, src,
     url: first(e.source_url, e.url) || null,
@@ -42,16 +44,29 @@ export function matchModel(index, guess) {
   const b = compact(guess.brand), m = compact(guess.model);
   const qs = new Set([m, b + m, m.startsWith(b) ? m : null].filter((x) => x && x.length >= 3));
   if (b && m.startsWith(b)) qs.add(m.slice(b.length));
+  for (const q of [...qs]) {                       // seri önekleri ve "5G" eki: "Galaxy A54" → a54 / galaxya545g, "ThinkPad E14 Gen 4" → e14gen4
+    const bare = q.replace(/^(galaxy|thinkpad|ideapad|pixel(?=\d))/, "");
+    if (bare.length >= 3) qs.add(bare);
+    qs.add(q + "5g"); if (bare.length >= 3) qs.add(bare + "5g");
+  }
   for (const it of index) for (const q of qs) if (it._keys.has(q)) return it;
   return null;
 }
 
 // Metinde (soru) geçen modeller — RAG bağlamı için. Sözcük sınırında, en uzun alias.
+// En uzun eşleşme önce; daha uzun bir eşleşmenin içinde kalan kısa eşleşme atılır ("iPhone 14 Pro Max" → yalnız Pro Max, BK v5 K-02).
 export function modelsInText(index, text, max = 2) {
-  const t = ` ${norm(text)} `, out = [];
+  const t = ` ${norm(text)} `, hits = [];
   for (const it of index) {
-    const hit = [...it._keys].some((k) => k.length >= 4 && [it.name, it.model, ...it.aliases].some((a) => compact(a) === k && t.includes(` ${norm(a)} `)));
-    if (hit) out.push(it);
+    let best = "";
+    for (const a of [it.name, it.model, ...it.aliases]) { const n = norm(a); if (compact(a).length >= 4 && n.length > best.length && t.includes(` ${n} `)) best = n; }
+    if (best) hits.push({ it, best });
+  }
+  hits.sort((x, y) => y.best.length - x.best.length);
+  const out = [], spans = [];
+  for (const h of hits) {
+    if (spans.some((s) => ` ${s} `.includes(` ${h.best} `))) continue;
+    out.push(h.it); spans.push(h.best);
     if (out.length >= max) break;
   }
   return out;
@@ -69,8 +84,9 @@ export function modelImpact(it, path) {
   if (!range && it.kg != null) { range = IMPACT_META.substitution.map((s) => Math.round(it.kg * s)); derived = true; }
   if (!range) return null;
   const sub = IMPACT_META.substitution.map((s) => Math.round(s * 100));
-  const footprint = it.kg != null ? `Bu modelin üretim ayak izi: ${fmt(it.kg)} ${U()} (üretici beyanı${it.srcLabel ? `, ${it.srcLabel}` : ""})` : null;
+  const how = it.calc ? "üretici raporundan hesaplandı (toplam × üretim payı)" : "üretici raporundan";          // BK v5 K-04
+  const footprint = it.kg != null ? `Bu modelin üretim ayak izi: ${fmt(it.kg)} ${U()} (${how}${it.srcLabel ? `; ${it.srcLabel}` : ""}${it.inferred ? "; çıkarım" : ""})` : null;
   const avoidedNote = `benzer yeni bir cihazın üretimi yerine; yeni cihaz alımının kısmen önlendiği varsayımı %${sub[0]}–${sub[1]}${derived ? `; ${it.name} üretim değeri esas alındı` : ""}`;
   const avoided = `Yeniden kullanımla tahmini kaçınılan: ${range[0]}–${range[1]} ${U()} (${avoidedNote})`;
-  return { range, kg: it.kg, footprint, avoided, avoidedNote, src: it.src, url: it.url, srcLabel: it.srcLabel };
+  return { range, kg: it.kg, inferred: it.inferred, footprint, avoided, avoidedNote, src: it.src, url: it.url, srcLabel: it.srcLabel };
 }

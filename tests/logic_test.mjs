@@ -114,7 +114,7 @@ ok(MM.matchModel(MI, { brand: "Samsung", model: null }) === null, "model yoksa n
 ok(MM.matchModel([], { brand: "Apple", model: "iPhone 11" }) === null, "boş MODEL_DB → null (tür aralığı)");
 const im1 = MM.modelImpact(MI[0], "reuse");
 ok(im1 && im1.range[0] === 17 && im1.range[1] === 34, `iPhone 11 56,9 × %30–60 → 17–34 (${im1 && im1.range})`);
-ok(im1.footprint.includes("üretim ayak izi: 56,9 kg CO₂e") && im1.footprint.includes("üretici beyanı, Apple raporu"), "ayak izi satırı ayrı");
+ok(im1.footprint.includes("üretim ayak izi: 56,9 kg CO₂e") && im1.footprint.includes("üretici raporundan; Apple raporu") && !im1.footprint.includes("beyan"), "ayak izi satırı ayrı (K-04)");
 ok(im1.avoided.includes("kaçınılan: 17–34") && im1.avoided.includes("benzer yeni bir cihazın") && im1.avoided.includes("%30–60"), "kaçınılan satırı ve varsayım");
 ok(MM.modelImpact(MI[0], "repair") === null && MM.modelImpact(MI[0], "recycle") === null, "onarım/geri dönüşümde model sayısı yok (K-01)");
 ok(MI[1].kg === 62.5 && MM.modelImpact(MI[2], "reuse").range.join() === "12,20" && MM.modelImpact(MI[2], "reuse").footprint === null, "hoşgörülü alanlar");
@@ -126,7 +126,8 @@ ok(Q2.rankQA(qi, "bitcoin", 5).length === 0, "ilgisiz soruda bağlam boş → Gr
 const ctx = Q2.buildRagContext(r5, [MI[0]], 5);
 ok(ctx.length <= 6 && ctx[0].id.startsWith("QA:") && ctx.some((c) => c.id === "MODEL:iphone-11"), "RAG bağlamı QA + model");
 ok(Q2.citedSources("Belediyeye ver [S-044].", ["S-044", "S-042"], SOURCES).join() === "S-044", "atıf: yalnızca anılan");
-ok(Q2.citedSources("[S-999] uydurma", ["S-044"], SOURCES).join() === "S-044", "bağlam dışı atıf gösterilmez");
+ok(Q2.citedSources("[S-999] uydurma", ["S-044"], SOURCES).length === 0, "bağlam dışı atıf gösterilmez");
+ok(Q2.citedSources("Belediyeye ver.", ["S-044"], SOURCES).length === 0 && Q2.citedSources("Bunu bilmiyorum. [S-044]", ["S-044"], SOURCES).length === 0, "atıfsız / bilmiyorum → kaynak yok (K-03)");
 
 // Gerçek models_db.js (varsa) ile uyum: şema okunuyor mu?
 try {
@@ -137,6 +138,14 @@ try {
   ok(MM.modelImpact(i11, "reuse").range.join("–") === "17–34", "models_db: iPhone 11 kaçınılan 17–34");
   ok(RI.every((e) => e.kg === null || e.kg > 0), "models_db: kg null ya da pozitif (null sıfır sayılmaz)");
   ok(RI.filter((e) => e.kg === null).every((e) => MM.modelImpact(e, "reuse") === null), "models_db: kg null → model sayısı yok, tür aralığına düşer");
-} catch (e) { console.log("models_db.js yok, uyum testi atlandı"); }
+  const g = (b, m) => MM.matchModel(RI, { brand: b, model: m })?.id;
+  ok(g("Samsung", "Galaxy S23") === "samsung-galaxy-s23" && g("Samsung", "Galaxy S23+") === "samsung-galaxy-s23-plus", "S23 ≠ S23+ (K-01)");
+  ok(MM.modelsInText(RI, "iPhone 14 Pro Max karbon")[0]?.model === "iPhone 14 Pro Max" && MM.modelsInText(RI, "iPhone 14 Pro Max karbon").length === 1, "en uzun eşleşme (K-02)");
+  ok(g("Samsung", "Galaxy A54") === "samsung-galaxy-a54-5g", "Galaxy A54 → A54 5G");
+  ok(g("Lenovo", "ThinkPad E14 Gen 4")?.startsWith("lenovo-thinkpad-e14-gen-4"), "ThinkPad E14 Gen 4 → " + g("Lenovo", "ThinkPad E14 Gen 4"));
+  const a54 = RI.find((e) => e.id === "samsung-galaxy-a54-5g");
+  ok(a54.inferred && (MM.modelImpact(a54, "reuse")?.footprint || "; çıkarım").includes("; çıkarım"), "read_level çıkarım etiketi (K-04)");
+  ok(MM.modelImpact(i11, "reuse").footprint.includes("hesaplandı (toplam × üretim payı)"), "toplam × pay ifadesi (K-04)");
+} catch (e) { console.log("models_db.js uyum testi hata:", e.message); fail++; }
 console.log(`${pass} geçti, ${fail} hata`);
 process.exit(fail ? 1 : 0);

@@ -67,9 +67,10 @@ export function buildRagContext(ranked, models = [], max = 5) {
   return ctx;
 }
 
-// Granite yanıtındaki [S-xxx] kimlikleri: yalnızca bağlamda verilen ve bilinen kaynaklar. Hiçbiri yoksa bağlamın kaynakları.
+// Granite yanıtındaki [S-xxx] kimlikleri: yalnızca bağlamda verilen ve bilinen kaynaklar. Hiçbiri yoksa ya da cevap
+// "bilmiyorum" ise boş dizi → arayüz "Kaynak belirtilmedi" yazar (BK v5 K-03; bağlamın kaynakları yerine konmaz).
 export function citedSources(answer, allowed, known) {
+  if (/bilmiyorum/i.test(String(answer))) return [];
   const ok = (id) => allowed.includes(id) && (!known || known[id]);
-  const ids = [...new Set(String(answer).match(/S-\d{3}/g) || [])].filter(ok);
-  return ids.length ? ids : [...new Set(allowed)].filter(ok);
+  return [...new Set(String(answer).match(/S-\d{3}/g) || [])].filter(ok);
 }

@@ -29,7 +29,7 @@ function graniteHTML(res, ctx, top) {
   const recs = ctx.map((c) => c.id).join(", ");
   return `<div class="msg a wx" data-qa="${x ? x.id : "none"}" data-wx="1"><p class="a-tag">${icon("i-sparkle")}watsonx Granite · kaynaklı${res.mock ? " · <b>MOCK yanıt</b>" : ""}</p>
     <p>${esc(res.answer)}</p>
-    <p class="a-src">${links ? `Kaynak: ${links} · ` : ""}<span class="a-chk">Bağlam: ${esc(recs)}</span> · <span class="a-chk">Son kontrol: ${CHECKED}</span></p>
+    <p class="a-src">${links ? `Kaynak: ${links} · ` : "Kaynak belirtilmedi · "}<span class="a-chk">Bağlam: ${esc(recs)}</span> · <span class="a-chk">Son kontrol: ${CHECKED}</span></p>
     ${x && x.link ? `<a class="btn secondary sm a-go" href="${x.link.href}">${esc(x.link.label)}${icon("i-arrow-right")}</a>` : ""}</div>`;
 }
 function answerHTML(q, r) {
