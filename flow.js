@@ -5,7 +5,7 @@ import { buildIndex, search, normalizeTR } from "./search.js";
 import { decide, worksOptions, WIPED_OPTIONS, availablePaths, wipeHref } from "./decide.js";
 import { setQuiet, go } from "./router.js";
 import { markDelivered, undoDelivered, impactBox, deliverButton } from "./cuzdan.js";
-import { onWx, wxOnline, identifyModel, renderModelResult, confirmSend, modelInfoLine, modelById, MODEL_INDEX, SEND_NOTE } from "./watsonx.js";
+import { onWx, wxOnline, identifyModel, renderModelResult, confirmSend, modelInfoLine, modelById, MODEL_INDEX, SEND_NOTE, dbReady } from "./watsonx.js";
 let justDone = null;
 
 const INDEX = buildIndex(CATALOG);
@@ -239,6 +239,7 @@ export function onReviewChange() { if (document.body.dataset.route === "karar") 
 // ---------- Planım ----------
 export function enterPlan() { renderPlan(true); }
 onWx(() => { if (document.body.dataset.route === "plan") renderPlan(false); });
+dbReady.then(() => { if (document.body.dataset.route === "plan") renderPlan(false); });   // veri seti geç yüklenirse
 
 // ---------- Plan satırı: watsonx model tahmini ----------
 let wxTarget = null, wxInput = null;
@@ -265,14 +266,24 @@ function wxFile() {
   };
   return wxInput;
 }
+// Model bazlı veri seti olan türler: kullanıcı modeli listeden seçer (watsonx gerekmez, çevrim dışı çalışır).
+const MODEL_TYPES = ["phone", "tablet", "laptop"];
+function modelOptions(opts, selected) {
+  const brands = [...new Set(opts.map((m) => m.brand || "Diğer"))].sort((a, b) => a.localeCompare(b, "tr"));
+  return brands.map((br) => `<optgroup label="${esc(br)}">${opts.filter((m) => (m.brand || "Diğer") === br)
+    .sort((a, b) => (b.year || 0) - (a.year || 0) || a.name.localeCompare(b.name, "tr", { numeric: true }))
+    .map((m) => `<option value="${esc(m.id)}" ${selected === m.id ? "selected" : ""}>${esc(m.name)}${m.kg == null ? " (genel aralık)" : ""}</option>`).join("")}</optgroup>`).join("");
+}
 function modelRow(it, path) {
   const e = it.model && it.model.entryId ? modelById(it.model.entryId) : null;
-  const opts = MODEL_INDEX.filter((m) => !m.type || m.type === it.type);
-  if (!it.model && !wxOnline()) return "";
+  const opts = MODEL_TYPES.includes(it.type) ? MODEL_INDEX.filter((m) => m.type === it.type) : [];
+  if (!it.model && !opts.length && !wxOnline()) return "";
+  const info = e ? modelInfoLine(e, path) : "";
   return `<div class="pr-model">
-    ${it.model ? `<p class="pm-h">Model: <b>${esc(it.model.label)}</b> <span class="wx-tag">AI tahmini; doğrula</span></p>${e ? modelInfoLine(e, path) : `<p class="fine">Model veritabanında yok; cihaz türünün genel aralığı kullanılır.</p>`}
-      ${opts.length ? `<details class="wx-fix"><summary>Model bu değil</summary><label class="sr" for="msel-${it.uid}">Doğru modeli seç</label>
-        <select id="msel-${it.uid}" data-msel="${it.uid}"><option value="">Listede yok (tür aralığını kullan)</option>${opts.map((m) => `<option value="${esc(m.id)}" ${e && e.id === m.id ? "selected" : ""}>${esc(m.name)}</option>`).join("")}</select></details>` : ""}` : ""}
+    ${opts.length ? `<label class="wx-pick" for="msel-${it.uid}"><span>Modelini seç <small>(${opts.length} model; cihazına özel değer)</small></span>
+      <select id="msel-${it.uid}" data-msel="${it.uid}"><option value="">Bilmiyorum / listede yok</option>${modelOptions(opts, e && e.id)}</select></label>` : ""}
+    ${it.model ? `<p class="pm-h">Model: <b>${esc(it.model.label)}</b> <span class="wx-tag">${it.model.ai && !it.model.corrected ? "AI tahmini; doğrula" : "Sen seçtin"}</span></p>
+      ${info || (path === "reuse" ? `<p class="fine">Bu model için üretim değeri yok; cihaz türünün genel aralığı kullanılır.</p>` : `<p class="fine">Model bazlı sayı yalnızca ver ya da sat yolunda gösterilir.</p>`)}` : ""}
     ${wxOnline() ? `<button type="button" class="linkbtn wx-btn" data-wx="${it.uid}">${icon("i-sparkle")}Modelini tanı (watsonx)</button><span class="fine wx-send">${esc(SEND_NOTE)}</span>` : ""}
     <div class="ai-result" id="wx-r-${it.uid}" aria-live="polite"></div>
   </div>`;
@@ -335,7 +346,7 @@ function renderPlan(animate) {
     const it = getItem(s.dataset.msel); if (!it) return;
     const e = s.value ? modelById(s.value) : null;
     it.model = e ? { entryId: e.id, label: e.name, ai: it.model && it.model.ai, corrected: true } : null;
-    renderPlan(false);
+    renderPlan(false); $(`#msel-${it.uid}`)?.focus();
   }));
   page.querySelectorAll("[data-rm]").forEach((b) => (b.onclick = () => { removeItem(b.dataset.rm); renderPlan(false); $("#plan-h1")?.focus(); }));
 }

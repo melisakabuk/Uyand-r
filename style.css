@@ -581,6 +581,9 @@ body[data-route="tara"] .ask-panel, body[data-route="karar"] .ask-panel, body[da
 .wx-fix { margin-top: 6px; font-size: .83rem; }
 .wx-fix select { margin-top: 6px; max-width: 100%; min-height: 2.4rem; background: var(--surface-2); color: var(--text); border: 1.5px solid var(--line-control); border-radius: var(--r-sm); padding: 4px 8px; }
 .wx-confirm p { margin: 4px 0; }
+.wx-pick { display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center; font-weight: 600; max-width: 100%; min-width: 0; }
+.wx-pick small { font-weight: 400; color: var(--text-2); }
+.wx-pick select { width: min(100%, 24rem); min-width: 0; max-width: 100%; min-height: 2.67rem; background: var(--surface-2); color: var(--text); border: 1.5px solid var(--line-control); border-radius: var(--r-sm); padding: 4px 8px; font: inherit; }
 .wx-tag { font-size: .72rem; font-weight: 700; color: var(--wake-ink); background: var(--wake-200); border-radius: 6px; padding: 1px 6px; }
 .pr-model { display: flex; flex-direction: column; gap: 4px; margin: 6px 0 8px; font-size: .86rem; }
 .pr-model .pm-h { margin: 0; }

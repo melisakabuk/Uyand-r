@@ -33,7 +33,7 @@ export function impactBox(it, d, just) {
   const body = mim
     ? `${mim.footprint ? `<p class="im-line">${esc(mim.footprint)}</p>` : ""}
        <p class="im-line">Yeniden kullanımla tahmini kaçınılan:</p>
-       <p class="im-val"><span class="im-tag">Tahmini</span><b>${mim.range[0]}–${mim.range[1]} ${unit()}</b><span class="datatag">${icon("i-info")}Model: ${esc(it.model.label)} · AI tahmini; doğrula</span></p>
+       <p class="im-val"><span class="im-tag">Tahmini</span><b>${mim.range[0]}–${mim.range[1]} ${unit()}</b><span class="datatag">${icon("i-info")}Model: ${esc(it.model.label)} · ${it.model.ai && !it.model.corrected ? "AI tahmini; doğrula" : "sen seçtin"}</span></p>
        <p class="im-note">${esc(mim.avoidedNote)}. Kesin değer değildir.</p>
        <p class="a-src">Kaynak: ${srcLinks(mim.src) || (mim.url ? ext(mim.url, esc(mim.srcLabel || "üretici çevre raporu")) : "model veri seti (models_db.js)")}</p>`
     : im.kind === "numeric"
