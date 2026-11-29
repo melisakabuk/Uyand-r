@@ -4,6 +4,7 @@ import { BY_ID, PATHS, POINTS, SOURCES, impactFor, IMPACT_META } from "./data.js
 import * as W from "./wallet.js";
 import { modelById } from "./watsonx.js";
 import { modelImpact, modelTotalNote, totalUpperBound } from "./modelmatch.js";
+import { modelSourceLine } from "./watsonx.js";
 
 const unit = () => IMPACT_META.unit.replace("CO2", "CO₂");
 const pathName = (path, d) => (path === "reuse" && d && !d.hasData ? PATHS.reuse.titleNoData : PATHS[path].title);
@@ -35,7 +36,7 @@ export function impactBox(it, d, just) {
        <p class="im-line">Yeniden kullanımla tahmini kaçınılan:</p>
        <p class="im-val"><span class="im-tag">Tahmini</span><b>${mim.range[0]}–${mim.range[1]} ${unit()}</b><span class="datatag">${icon("i-info")}Model: ${esc(it.model.label)} · ${it.model.ai && !it.model.corrected ? "AI tahmini; doğrula" : "sen seçtin"}</span></p>
        <p class="im-note">${esc(mim.avoidedNote)}. Kesin değer değildir.</p>
-       <p class="a-src">Kaynak: ${srcLinks(mim.src) || (mim.url ? ext(mim.url, esc(mim.srcLabel || "üretici çevre raporu")) : "model veri seti (models_db.js)")}</p>`
+       ${modelSourceLine(modelById(it.model.entryId))}`
     : im.kind === "numeric"
     ? `<p class="im-val"><span class="im-tag">Tahmini</span><b>${im.range[0]}–${im.range[1]} ${unit()}</b><span class="datatag">${icon("i-info")}İkame varsayımı: %${IMPACT_META.substitution[0] * 100}–${IMPACT_META.substitution[1] * 100}</span></p>
        <p class="im-note">${esc(im.note)}</p>
@@ -47,7 +48,7 @@ export function impactBox(it, d, just) {
   const shown = max != null
     ? `<p class="im-val"><span class="im-tag">Tahmini</span><b>en fazla ${max} ${unit()}</b><span class="datatag">${icon("i-info")}Model: ${esc(it.model.label)}</span></p>
        <p class="im-note">${esc(tot)} Kesin değer değildir.</p>
-       <p class="a-src">Kaynak: ${m.url ? ext(m.url, esc(m.srcLabel || "üretici raporu")) : esc(m.srcLabel || "üretici raporu")}</p>`
+       ${modelSourceLine(m)}`
     : `${tot ? `<p class="im-line">${esc(tot)}</p>` : ""}${body}`;
   return `<div class="deliver ${just ? "just" : ""}">
     ${burst}

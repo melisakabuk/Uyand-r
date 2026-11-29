@@ -1,7 +1,7 @@
 // Uyandır — watsonx istemcisi (D-018). Tarayıcı watsonx'e DOĞRUDAN gitmez: yalnızca yerel proxy.py (127.0.0.1:8787).
 // Proxy yoksa / kapalıysa "çevrim dışı mod": mevcut yerel yollar (MobileCLIP, kural tabanlı QA) aynen çalışır.
 // Fotoğraf YALNIZCA kullanıcı "Modelini tanı (watsonx)" düğmesine bastığında, ortadan kırpılmış kare olarak gönderilir.
-import { $, icon, esc, params } from "./core.js";
+import { $, icon, esc, ext, params } from "./core.js";
 import { BY_ID } from "./data.js";
 import { buildModelIndex, matchModel, modelImpact, modelTotalNote } from "./modelmatch.js";
 
@@ -83,11 +83,18 @@ export async function ragChat(question, context) { return call("/api/chat", { qu
 export const SEND_NOTE = "Düğmeye basıp onaylarsan görüntünün ortasından kırpılan bir kare, yerel proxy üzerinden IBM watsonx.ai'ye gönderilir. Onaylamazsan hiçbir görüntü gönderilmez.";
 const pct = (c) => (c == null ? "?" : "%" + Math.round(c * 100));
 
+// Her model değerinin yanında doğrulanabilir kaynak: rapor bağlantısı + sayfa + kayıt kimliği.
+export function modelSourceLine(entry) {
+  if (!entry || !entry.url) return "";
+  const brand = entry.brand ? `${entry.brand} ` : "";
+  return `<p class="a-src wx-source">Kaynağı kendin kontrol et: ${ext(entry.url, esc(`${brand}resmî çevre raporu (PDF)`))}${entry.page ? ` · sayfa ${esc(String(entry.page).replace(/^s\./, ""))}` : ""} · “${esc(entry.model || entry.name)}” satırı${entry.src && entry.src[0] ? ` · kayıt ${esc(entry.src[0])}` : ""}</p>`;
+}
 export function modelInfoLine(entry, path = "reuse") {
   const im = entry && modelImpact(entry, path);
   const tot = modelTotalNote(entry, path);
-  if (!im) return tot ? `<div class="wx-imp"><p>${icon("i-info")}<span>${esc(tot)}</span></p></div>` : "";
-  return `<div class="wx-imp">${im.footprint ? `<p>${icon("i-info")}<span>${esc(im.footprint)}</span></p>` : ""}<p>${icon("i-info")}<span>${esc(im.avoided)}</span></p></div>`;
+  const lines = im ? [im.footprint, im.avoided].filter(Boolean) : tot ? [tot] : [];
+  if (!lines.length) return "";
+  return `<div class="wx-imp">${lines.map((l) => `<p>${icon("i-info")}<span>${esc(l)}</span></p>`).join("")}${modelSourceLine(entry)}</div>`;
 }
 
 // Gönderim öncesi açık onay. Dönüş: Promise<boolean>

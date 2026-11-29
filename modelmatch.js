@@ -25,6 +25,7 @@ export function entryInfo(e) {
     srcLabel: first(e.source_label, e.src_label, e.source_name, e.sourceLabel, src[0] && SOURCES[src[0]] && SOURCES[src[0]].short,
       e.brand && `${e.brand} ürün çevre raporu${src[0] ? `, ${src[0]}` : ""}`) || null, src,
     url: first(e.source_url, e.url) || null,
+    page: e.page || null,
     aliases: [].concat(e.aliases || []),
   };
 }
