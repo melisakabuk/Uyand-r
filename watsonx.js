@@ -117,9 +117,9 @@ export function renderModelResult(box, res, { typeHint = null, onApply } = {}) {
       <p class="wx-guess"><b>${esc(guess)}</b>${res.year_guess ? ` · tahmini yıl ${esc(res.year_guess)}` : ""} · güven ${pct(res.confidence)}</p>
       ${res.condition_notes ? `<p class="wx-cond">${esc(res.condition_notes)}</p>` : ""}
       ${entry ? `<p class="wx-db">Veritabanında: <b>${esc(entry.name)}</b>${corrected ? " (sen seçtin)" : ""}</p>${modelInfoLine(entry) || `<p class="wx-db">Bu model için üretim değeri okunamadı; cihaz türünün genel aralığı kullanılır.</p>`}`
-              : `<p class="wx-db">Model veritabanında eşleşme yok; cihaz türünün genel aralığı kullanılır.</p>`}
+              : `<p class="wx-db">${res.model ? "Bu model veri setimizde yok." : res.brand ? "Marka okundu; model fotoğraftan ayırt edilemedi." : "Fotoğraftan marka ya da model ayırt edilemedi."} <b>Aşağıdaki listeden modelini seç.</b> Seçmezsen cihaz türünün genel aralığı kullanılır.</p>`}
       <div class="alts">
-        ${dname ? `<button type="button" class="btn secondary sm" data-apply>${icon("i-check")}${typeHint ? "Bu modeli kullan" : `Listeye ekle: ${esc(dname)}`}</button>` : ""}
+        ${dname ? `<button type="button" class="btn secondary sm" data-apply>${icon("i-check")}${typeHint ? (entry ? "Bu modeli kullan" : "Genel aralıkla devam et") : `Listeye ekle: ${esc(dname)}`}</button>` : ""}
         ${!dname ? Object.keys(BY_ID).filter((t) => ["phone", "tablet", "laptop", "desktop", "tv", "headphones"].includes(t)).map((t) => `<button type="button" class="chip" data-type="${t}">${icon("i-plus")}${esc(BY_ID[t].name)}</button>`).join("") : ""}
       </div>
       <details class="wx-fix"${entry ? "" : " open"}><summary>${entry ? "Model bu değil" : "Modeli listeden sen seç"}</summary>

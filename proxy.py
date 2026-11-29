@@ -173,6 +173,7 @@ def parse_json_obj(text):
     elif not brand or logo.lower() not in brand.lower() and brand.lower() not in logo.lower():
         brand, model, year = logo, None, None
     if not model:
+        year = None
         c = min(c, 0.3) if c is not None else None
     return {"brand": brand, "model": model, "year_guess": year,
             "condition_notes": (str(o.get("condition_notes") or "")[:240]), "confidence": c}
