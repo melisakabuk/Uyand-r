@@ -273,13 +273,20 @@ class H(BaseHTTPRequestHandler):
             return self.send_json(404, {"error": "yok"})
         if mode() == "off":
             return self.send_json(503, {"error": "anahtar yok (kapalı mod)"})
-        n = int(self.headers.get("Content-Length") or 0)
-        if n <= 0 or n > MAX_BODY:
-            return self.send_json(413, {"error": "gövde boş ya da çok büyük"})
+        try:
+            n = int(self.headers.get("Content-Length") or 0)
+        except ValueError:
+            return self.send_json(400, {"error": "geçersiz Content-Length"})
+        if n <= 0:
+            return self.send_json(400, {"error": "gövde boş"})
+        if n > MAX_BODY:
+            return self.send_json(413, {"error": "gövde çok büyük"})
         try:
             req = json.loads(self.rfile.read(n))
         except ValueError:
             return self.send_json(400, {"error": "JSON değil"})
+        if not isinstance(req, dict):
+            return self.send_json(400, {"error": "JSON nesnesi bekleniyor"})
         self.guard(lambda: fn(req), tuple_result=True)
 
     def guard(self, f, tuple_result=False):
