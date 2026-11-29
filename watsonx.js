@@ -140,7 +140,9 @@ export function renderModelResult(box, res, { typeHint = null, onApply } = {}) {
     box.querySelector("[data-apply]")?.addEventListener("click", () => onApply && onApply(info(), type));
     box.querySelectorAll("[data-type]").forEach((b) => b.addEventListener("click", () => onApply && onApply(info(), b.dataset.type)));
     const sel = box.querySelector("select");
-    sel.addEventListener("change", () => { entry = sel.value ? MODEL_INDEX.find((m) => m.id === sel.value) : null; draw(true); box.querySelector("details").open = true; });
+    sel.addEventListener("change", () => { entry = sel.value ? MODEL_INDEX.find((m) => m.id === sel.value) : null;
+      if (typeHint && entry && onApply) { onApply({ ...info(), entryId: entry.id, label: entry.name, corrected: true }, entry.type); return; }   // plan satırı: seçim hemen işlenir
+      draw(true); box.querySelector("details").open = true; });
   };
   draw(false);
 }

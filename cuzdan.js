@@ -50,10 +50,12 @@ export function impactBox(it, d, just) {
        <p class="im-note">${esc(tot)} Kesin değer değildir.</p>
        ${modelSourceLine(m)}`
     : `${tot ? `<p class="im-line">${esc(tot)}</p>` : ""}${body}`;
+  const pickHint = !(it.model && it.model.entryId) && path === "reuse" && ["phone", "tablet", "laptop"].includes(it.type)
+    ? `<p class="im-line im-pick">${icon("i-info")}<b>Model seçili değil:</b> aşağıdaki sayı genel ${esc(d.name.toLocaleLowerCase("tr-TR"))} aralığıdır. Kendi modelin için yukarıdaki “Modelini seç” listesini kullan.</p>` : "";
   return `<div class="deliver ${just ? "just" : ""}">
     ${burst}
     <p class="dl-h" tabindex="-1">${icon("i-check")}${esc(d.name)} çekmeceden çıktı. Teşekkürler!</p>
-    <div class="impact"><p class="im-h">Tahmini çevresel yarar</p>${shown}</div>
+    <div class="impact"><p class="im-h">Tahmini çevresel yarar</p>${pickHint}${shown}</div>
     <p class="dl-pts">${st === "confirmed" ? `<b>+${POINTS[path]} puan</b> · onaylandı` : st === "pending" ? `<b>+${POINTS[path]} puan</b> · beklemede (teslim noktasında QR ile onaylanır)` : "Puan kaydı yok"}
       · <a href="#/cuzdan">İyilik Cüzdanı</a>${st !== "confirmed" ? ` · <button type="button" class="linkbtn" data-undo="${it.uid}">Geri al</button>` : ""}</p>
   </div>`;
