@@ -15,7 +15,7 @@ Kapsam ve kararlar: `04_urun/KAPSAM_GENISLETME.md` (Seçenek A), `DECISION_LOG.m
 - Elle: bu klasörde `python serve.py 8000` (önbellek kapalı) ve ayrı pencerede `python proxy.py`.
 - Tarayıcıda `http://127.0.0.1:8000/` adresini aç.
 - Dosyayı çift tıklayıp `file://` ile açma. Bu durumda modeller yüklenmez.
-- Mantık testleri (Node 22): `node tests/logic_test.mjs` (arama, karar motoru, soru-cevap eşleştirici, etki seçimi, cüzdan, watsonx yardımcıları, models_db uyumu; 131 kontrol).
+- Mantık testleri (Node 22): `node tests/logic_test.mjs` (arama, karar motoru, soru-cevap eşleştirici, etki seçimi, cüzdan, watsonx yardımcıları, models_db uyumu; 136 kontrol).
 
 ## IBM watsonx.ai kurulumu (isteğe bağlı)
 Tarayıcı watsonx'e doğrudan bağlanmaz. API anahtarı yalnızca senin bilgisayarındaki `proxy.py`'de durur; proxy anahtarı IAM token'a çevirir (önbellekli) ve yalnızca `127.0.0.1` / `localhost` kaynaklı istekleri kabul eder.
@@ -99,7 +99,7 @@ Not: `demo/test_coco_kumanda.jpg` lisansı belirsiz bir test görselidir (`.giti
 | Kutlama anı | Görsel | `prefers-reduced-motion`'da animasyon çizilmez |
 | İyilik Cüzdanı | Demo / simülasyon / konsept | Puanlar `localStorage` (`uyandir-wallet-v1`, try/catch). Kurallar sabit ürün kuralı (ver/sat 30, onar 20, geri dönüştür 10), çevresel ölçü değil. "QR'ı okut (demo)" onayı simüle eder. Bağış fonu örnek; gerçek fon yok, puan paraya dönüşmez |
 | Topluluklar panosu | Örnek veri | "Örnek veri" etiketli, statik; kullanıcının planı panoya eklenmez |
-| watsonx proxy (`proxy.py`) | Gerçek kod; **gerçek watsonx çağrısı test edilmedi** (anahtar yok) | Yalnızca MOCK modu ve kapalı mod uçtan uca test edildi |
+| watsonx proxy (`proxy.py`) | Gerçek; 2026-11-29'da gerçek anahtarla denendi (us-south) | Asistan: `ibm/granite-4-h-small`. Görsel: `meta-llama/llama-4-maverick-17b-128e-instruct-fp8` (Granite değil). Görsel model markayı okuyabiliyor, modeli güvenilir ayırt edemiyor |
 | watsonx model tanıma / Granite RAG | Gerçek entegrasyon kodu; MOCK'ta sabit örnek yanıt | Tahmin doğruluğu ölçülmedi; "AI tahmini; doğrula" |
 | Model bazlı etki | Tahmin | `models_db.js` (Karbon uzmanı; 127 kayıt, 38'inde üretim değeri null → tür aralığı). Dosya 8b219e8'de commit edildi (sahibi Karbon uzmanı). e2e hem gerçek dosyanın kopyasıyla hem dosyasız denendi |
 | Gerçek hesap, uzak sunucu, veritabanı, harita, nokta listesi, ortaklık | Yok | D-013, D-016. watsonx için yalnızca yerel proxy (D-018) |
@@ -135,7 +135,7 @@ Kaynak kimlikleri `SOURCE_REGISTER.md` içindedir. Arayüzde S-kimliği değil o
 | `vendor/`, `fonts/` | Kütüphane, model ve yazı tipi (Inter, SIL OFL) |
 
 ## Bilinen sınırlar
-- **Gerçek watsonx çağrısı hiç test edilmedi** (anahtar yok). IAM URL'si, `version` tarihi, görüntü mesaj biçimi ve Granite Vision kimlikleri varsayım; ilk gerçek denemede `/api/models` ve bir fotoğrafla kontrol et. Görsel çağrıda JSON modu kullanılmadı; yanıttan ilk `{...}` ayıklanır.
+- **Gerçek watsonx çağrısı 2026-11-29'da denendi:** IAM, `/api/models`, sohbet ve görsel çağrıları çalıştı. Proje, watsonx.ai Runtime servisine bağlı olmalı (aksi halde 403 `no_associated_service_instance_error`). Görsel tanımanın doğruluğu ölçülmedi; logo ya da marka yazısı görülmezse model söylenmez.
 - watsonx durumu açılışta, pencere odağında ve 30 sn'de bir kontrol edilir; proxy kapanırsa gösterge en geç bu sürede "Çevrim dışı mod"a döner (istek hatasında hemen).
 - MODEL_DB eşleşmesi bilerek tutucu: "iPhone 11 Pro" tahmini, DB'de yalnızca "iPhone 11" varsa eşleşmez; kullanıcı "Model bu değil" ile seçer.
 - `demo/cekmece.jpg` yok; Shift+D yedek demosu fotoğraf eklenene kadar çalışmaz (T-01).
