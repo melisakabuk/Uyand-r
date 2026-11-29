@@ -106,7 +106,9 @@ export function confirmSend(box) {
 export function renderModelResult(box, res, { typeHint = null, onApply } = {}) {
   const guess = [res.brand, res.model].filter(Boolean).join(" ") || "Bilinmeyen model";
   let entry = matchModel(MODEL_INDEX, res);
-  const list = MODEL_INDEX.filter((m) => !typeHint || !m.type || m.type === typeHint);
+  const typed = MODEL_INDEX.filter((m) => !typeHint || !m.type || m.type === typeHint);
+  const sameBrand = res.brand ? typed.filter((m) => m.brand.toLowerCase() === res.brand.toLowerCase()) : [];
+  const list = sameBrand.length ? sameBrand : typed;               // marka okunduysa liste o markaya süzülür
   const draw = (corrected) => {
     const type = (entry && entry.type && BY_ID[entry.type] ? entry.type : typeHint) || null;
     const dname = type ? BY_ID[type].name : null;
@@ -120,7 +122,7 @@ export function renderModelResult(box, res, { typeHint = null, onApply } = {}) {
         ${dname ? `<button type="button" class="btn secondary sm" data-apply>${icon("i-check")}${typeHint ? "Bu modeli kullan" : `Listeye ekle: ${esc(dname)}`}</button>` : ""}
         ${!dname ? Object.keys(BY_ID).filter((t) => ["phone", "tablet", "laptop", "desktop", "tv", "headphones"].includes(t)).map((t) => `<button type="button" class="chip" data-type="${t}">${icon("i-plus")}${esc(BY_ID[t].name)}</button>`).join("") : ""}
       </div>
-      <details class="wx-fix"><summary>Model bu değil</summary>
+      <details class="wx-fix"${entry ? "" : " open"}><summary>${entry ? "Model bu değil" : "Modeli listeden sen seç"}</summary>
         <label class="sr" for="wx-sel-${box.id}">Doğru modeli seç</label>
         <select id="wx-sel-${box.id}"><option value="">Listede yok (tür aralığını kullan)</option>
           ${list.map((m) => `<option value="${esc(m.id)}" ${entry && entry.id === m.id ? "selected" : ""}>${esc(m.name)}</option>`).join("")}</select>

@@ -145,9 +145,11 @@ def chat(model, messages, max_tokens=500, json_mode=False):
 
 
 # ---------- Görsel: marka/model tahmini ----------
-VISION_PROMPT = ("Bu fotoğraftaki elektronik cihazın markasını ve modelini tahmin et. Yalnızca şu JSON nesnesini döndür, "
-                 'başka metin yazma: {"brand": string|null, "model": string|null, "year_guess": string|null, '
+VISION_PROMPT = ("Bu fotoğraftaki elektronik cihazı incele. Yalnızca şu JSON nesnesini döndür, başka metin yazma: "
+                 '{"logo_seen": string|null, "brand": string|null, "model": string|null, "year_guess": string|null, '
                  '"condition_notes": string (Türkçe, en fazla 1 cümle), "confidence": 0 ile 1 arası sayı}. '
+                 "logo_seen: fotoğrafta GERÇEKTEN gördüğün marka logosunun ya da yazısının markası; görmüyorsan null. "
+                 "Popüler bir modeli varsayma. Kamera yerleşimi ve kasa ayrıntıları modeli ayırt etmeye yetmiyorsa model null olsun. "
                  "Emin değilsen null ve düşük confidence ver.")
 MOCK_VISION = {"brand": "Apple", "model": "iPhone 11", "year_guess": "2019",
                "condition_notes": "MOCK yanıt: ekran sağlam görünüyor, kasada hafif çizikler.", "confidence": 0.72}
@@ -164,7 +166,15 @@ def parse_json_obj(text):
     except (TypeError, ValueError):
         c = None
     s = lambda v: (str(v).strip()[:80] or None) if v not in (None, "", "null") else None
-    return {"brand": s(o.get("brand")), "model": s(o.get("model")), "year_guess": s(o.get("year_guess")),
+    brand, model, year, logo = s(o.get("brand")), s(o.get("model")), s(o.get("year_guess")), s(o.get("logo_seen"))
+    # Görünür logo/yazı yoksa ya da markayla çelişiyorsa model tahmini gösterilmez (uydurma "iPhone 11" koruması).
+    if not logo or logo.lower() == "null":
+        brand = model = year = None
+    elif not brand or logo.lower() not in brand.lower() and brand.lower() not in logo.lower():
+        brand, model, year = logo, None, None
+    if not model:
+        c = min(c, 0.3) if c is not None else None
+    return {"brand": brand, "model": model, "year_guess": year,
             "condition_notes": (str(o.get("condition_notes") or "")[:240]), "confidence": c}
 
 
