@@ -281,6 +281,15 @@ function updateCounts(dets) {
       changed = true;
     }
   }
+  // Telefonun arkası ilk karelerde "kumanda" sanılabilir. Telefon sayılınca, son 8 sn içinde eklenmiş ve artık
+  // görüntüde olmayan kumanda aynı nesnenin ilk yanlış tahmini sayılır ve geri alınır.
+  const inView = (t) => state.history.slice(-5).some((h) => h[t]);
+  if (state.camCounts.phone && state.camCounts.remote && inView("phone") && !inView("remote")
+      && state.firstSeen.phone > state.firstSeen.remote && state.firstSeen.phone - state.firstSeen.remote < 8000) {
+    delete state.camCounts.remote; delete state.firstSeen.remote;
+    state.history.forEach((h) => delete h.remote);
+    changed = true;
+  }
   if (changed) renderFound();
 }
 
