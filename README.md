@@ -12,7 +12,7 @@ Kapsam ve kararlar: `04_urun/KAPSAM_GENISLETME.md` (Seçenek A), `DECISION_LOG.m
 
 ## Çalıştırma (tek komut)
 - `baslat.bat` dosyasına çift tıkla. İki yerel sunucu açılır: statik site (`127.0.0.1:8000`) ve watsonx proxy'si (`127.0.0.1:8787`). Anahtar yoksa proxy "kapalı" modda açılır ve site çevrim dışı çalışır.
-- Elle: bu klasörde `python -m http.server 8000 --bind 127.0.0.1` ve ayrı pencerede `python proxy.py`.
+- Elle: bu klasörde `python serve.py 8000` (önbellek kapalı) ve ayrı pencerede `python proxy.py`.
 - Tarayıcıda `http://127.0.0.1:8000/` adresini aç.
 - Dosyayı çift tıklayıp `file://` ile açma. Bu durumda modeller yüklenmez.
 - Mantık testleri (Node 22): `node tests/logic_test.mjs` (arama, karar motoru, soru-cevap eşleştirici, etki seçimi, cüzdan, watsonx yardımcıları, models_db uyumu; 131 kontrol).

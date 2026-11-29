@@ -6,4 +6,4 @@ set "PY=python"
 where py >nul 2>nul && set "PY=py"
 start "Uyandir watsonx proxy" %PY% proxy.py
 start "" "http://127.0.0.1:8000/index.html"
-%PY% -m http.server 8000 --bind 127.0.0.1
+%PY% serve.py 8000
